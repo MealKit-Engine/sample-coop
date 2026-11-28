@@ -88,7 +88,7 @@ MEALKIT_STRUCT(PlayerSlot) {
     MEALKIT_FIELD(Id<Controller>, controller, {}, "컨트롤러");
 };
 
-// Simulation → view notifications. sim/ only writes them. Kind names are rows of assets/feedback.table.
+// Simulation → view notifications. sim/ only writes them. Kind names are reactions in assets/game.feedback.
 MEALKIT_ENUM(EventKind, u8, Push, Spawn, Fall, Jump, Impact, Caught, Revive, Stunned, Countdown, MatchStart, MatchEnd,
              RoundEnd);
 inline constexpr u8 kNoPlayer = 0xFF;
