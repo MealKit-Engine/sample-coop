@@ -47,6 +47,7 @@ MEALKIT_VIEWMODEL(HudVm) {
 MEALKIT_VIEWMODEL(NameTagVm) {
     MEALKIT_FIELD(std::string, name, {}, "이름");
     MEALKIT_FIELD(bool, you, false, "나");
+    MEALKIT_FIELD(bool, speaking, false, "음성 채팅으로 말하는 중");
     MEALKIT_FIELD(mealkit::Color, color, {}, "플레이어 색");
 };
 

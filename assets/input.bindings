@@ -52,6 +52,10 @@ action chat.open
   label Chat
   keys Enter
 
+action voice_talk
+  label Push to talk
+  keys V
+
 action ui.up
   label Menu up
   keys Up

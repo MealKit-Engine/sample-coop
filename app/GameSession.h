@@ -20,6 +20,10 @@
 #include "mealkit/render/Renderer.h"
 #include "mealkit/scene/Scene.h"
 
+#if COOP_HAS_VOICE
+#include "mealkit/voice/Service.h"
+#endif
+
 #include <array>
 #include <string>
 #include <vector>
@@ -74,6 +78,9 @@ private:
     SaveData m_save;
     bool m_saveLoaded = false;
     mealkit::f64 m_saveTimer = 0.0;
+#if COOP_HAS_VOICE
+    mealkit::voice::Service m_voice; // push-to-talk voice chat (settings.voice.mode, action voice_talk); off until the player turns it on
+#endif
     std::array<NameTagVm, mealkit::session::kMaxPlayers> m_tagVms; // must live until drawAt draws them
     // State drawn during hitstop: the two tick states and interpolation fraction at the moment it started (the simulation keeps running)
     bool m_frozen = false;

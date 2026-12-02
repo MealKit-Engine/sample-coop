@@ -17,6 +17,12 @@ board nametag 200 52
       padding 6 14
       fill #0A0D14A0
       radius 20
+      frame talk
+        size 10 10
+        radius 5
+        fill #4CE06A
+        visible speaking
+      end
       frame swatch
         size 14 14
         radius 7

@@ -102,6 +102,9 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     session::Session& session = ctx.session;
     const ViewTuning& look = ctx.viewTuning<ViewTuning>();
     loadSave(ctx.userFolder);
+#if COOP_HAS_VOICE
+    m_voice.update(ctx.match.network(), &ctx.audio, ctx.settings.values().voice, ctx.actions.down("voice_talk"), ctx.userFolder);
+#endif
     // Screen flow: opens screens matching the session phase and handles buttons (menu/lobby/pause/results/chat)
     screens::FlowGame flow;
     flow.playerColors = look.playerColors;
@@ -288,6 +291,9 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
         NameTagVm& tag = m_tagVms[slot];
         tag.name = screens::Flow::playerName(ctx.session, slot);
         tag.you = slot == localPlayer;
+#if COOP_HAS_VOICE
+        tag.speaking = slot == localPlayer ? m_voice.localSpeaking() : m_voice.speaking(slot);
+#endif
         tag.color = look.playerColors[slot];
         ctx.ui.drawAt(m_nameTag, at + Vec3{0.0f, look.nameTagHeight, 0.0f}, tag);
     }
