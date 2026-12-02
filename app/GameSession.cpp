@@ -103,6 +103,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     const ViewTuning& look = ctx.viewTuning<ViewTuning>();
     loadSave(ctx.userFolder);
 #if COOP_HAS_VOICE
+    m_voice.setProximity(look.voiceRange > 0.0f, look.voiceRange); // everyone is heard from where they stand
     m_voice.update(ctx.match.network(), &ctx.audio, ctx.settings.values().voice, ctx.actions.down("voice_talk"), ctx.userFolder);
 #endif
     // Screen flow: opens screens matching the session phase and handles buttons (menu/lobby/pause/results/chat)
@@ -295,6 +296,9 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
         tag.speaking = slot == localPlayer ? m_voice.localSpeaking() : m_voice.speaking(slot);
 #endif
         tag.color = look.playerColors[slot];
+#if COOP_HAS_VOICE
+        m_voice.setSpeakerPosition(slot, at);
+#endif
         ctx.ui.drawAt(m_nameTag, at + Vec3{0.0f, look.nameTagHeight, 0.0f}, tag);
     }
     m_effects.draw(m_viewTime, look.shockwave, ctx.models.boxMesh(), out);

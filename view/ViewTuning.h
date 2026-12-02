@@ -102,6 +102,7 @@ MEALKIT_STRUCT(ViewTuning) {
     MEALKIT_FIELD(f32, nameTagHeight, 2.1f, "이름표 높이 (캐릭터 발 위, m)");
     MEALKIT_FIELD(f32, resultsSeconds, 20.0f, "결과 화면 뒤 방장이 자동으로 로비로 돌아가기까지 (초)");
     MEALKIT_FIELD(f32, chatShowSeconds, 8.0f, "매치 중 새 채팅 줄을 보여 주는 시간 (초)");
+    MEALKIT_FIELD(f32, voiceRange, 30.0f, "음성 채팅이 들리는 거리 (미터, 0이면 거리와 상관없이 같은 크기)");
     MEALKIT_FIELD(mealkit::u32, badPingMs, 150, "핑을 나쁨(빨강)으로 보이는 왕복 시간 (ms)");
     MEALKIT_FIELD(Color, goalColor, (Color::rgb(255, 214, 90)), "목표 지점 기둥 색");
     MEALKIT_FIELD(f32, goalBeamWidth, 0.6f, "목표 지점 기둥 굵기 (m)");
