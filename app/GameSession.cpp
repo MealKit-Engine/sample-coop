@@ -316,6 +316,10 @@ void GameSession::debugUi(game::GameContext& ctx) {
         if (ImGui::Button("Stun chasers (F8)")) sim::sendCommand(ctx.session, DebugStunAll{});
         ImGui::SameLine();
         ImGui::TextDisabled("sent as a command");
+#if COOP_HAS_VOICE
+        ImGui::Separator();
+        ImGui::TextUnformatted(m_voice.debugText().c_str()); // voice chat: levels, loss, jitter (settings.voice.mode must be on)
+#endif
     }
     ImGui::End();
 #else
