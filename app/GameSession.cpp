@@ -4,6 +4,7 @@
 #include "sim/Commands.h"
 
 #include "mealkit/feedback/Feedback.h"
+#include "mealkit/game/BenchmarkExtras.h"
 #include "mealkit/game/GameData.h"
 #include "mealkit/game/Loadout.h"
 #include "mealkit/game/Save.h"
@@ -77,6 +78,9 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     // Music (assets/sounds.events "music arena"): bass alone until the round starts, the tension parameter brings in drums and arpeggio
     ctx.audio.setGlobalParam("tension", 0.0f);
     ctx.audio.playMusic("arena");
+#if COOP_HAS_VOICE
+    game::addBenchmarkSection("voice", [] { return voice::bandwidthText(voice::measureBandwidth()); }); // the --benchmark report gets the voice bandwidth row
+#endif
     loadSave(ctx.userFolder);
     ++m_save.matchesStarted;
     game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
