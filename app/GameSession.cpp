@@ -7,6 +7,7 @@
 #include "mealkit/game/BenchmarkExtras.h"
 #include "mealkit/game/GameData.h"
 #include "mealkit/game/Loadout.h"
+#include "mealkit/game/MatchService.h"
 #include "mealkit/game/Save.h"
 #include "mealkit/loc/Strings.h"
 #include "mealkit/platform/Window.h"
