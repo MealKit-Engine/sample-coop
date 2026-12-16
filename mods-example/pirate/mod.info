@@ -1,0 +1,5 @@
+# Mod manifest (docs/MODDING.md). Only id is needed; it defaults to the folder name.
+id = pirate
+version = 1.0
+title = Pirate English
+order = 10
