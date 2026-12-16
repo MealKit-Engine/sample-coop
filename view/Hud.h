@@ -40,6 +40,7 @@ MEALKIT_VIEWMODEL(HudVm) {
     MEALKIT_LIST(PlayerRowVm, players, mealkit::session::kMaxPlayers, "플레이어");
     MEALKIT_LIST(screens::ChatLineVm, chat, 5, "채팅 (최근, 잠시 보인다)");
     MEALKIT_FIELD(bool, chatOpen, false, "채팅을 치는 중");
+    MEALKIT_FIELD(std::string, scriptText, {}, "스크립트가 정한 글자 (assets/scripts, 값 이름 hud)");
     MEALKIT_FIELD(std::string, waiting, {}, "입력을 기다리는 플레이어 (멈췄을 때, 플레이어 설정으로 끈다)");
     MEALKIT_FIELD(std::string, chatDraft, {}, "보낼 채팅 (글자 입력)");
 };

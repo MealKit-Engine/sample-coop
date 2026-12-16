@@ -154,6 +154,16 @@ board hud 1920 1080
       color $text
     end
   end
+  text scriptText
+    pos 560 160
+    size 800 hug
+    constraints center top
+    visible scriptText
+    content {scriptText}
+    fontSize 22
+    color $textDim
+    textAlign center
+  end
   text waiting
     pos 560 110
     size 800 hug

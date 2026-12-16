@@ -23,6 +23,10 @@
 #if COOP_HAS_VOICE
 #include "mealkit/voice/Service.h"
 #endif
+#if COOP_HAS_SCRIPT
+#include "mealkit/script/Feedback.h"
+#include <memory>
+#endif
 
 #include <array>
 #include <string>
@@ -78,6 +82,9 @@ private:
     SaveData m_save;
     bool m_saveLoaded = false;
     mealkit::f64 m_saveTimer = 0.0;
+#if COOP_HAS_SCRIPT
+    std::unique_ptr<mealkit::script::FeedbackScripts> m_scripts; // assets/scripts/*.wasm, made at match start (after the packs are mounted)
+#endif
 #if COOP_HAS_VOICE
     mealkit::voice::Service m_voice; // push-to-talk voice chat (settings.voice.mode, action voice_talk); off until the player turns it on
 #endif

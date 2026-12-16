@@ -7,6 +7,15 @@
 #   view/ camera, local input, drawing
 #   app/  main (shipping exe), GameSession (runs one match), GameModule (editor entry point)
 mealkit_add_game(coop SOURCE_DIR .)
+# View scripts (assets/scripts/*.wasm of the game and of mods) when the engine build has the opt-in script module (modules/script)
+if(TARGET mealkit_script)
+    foreach(game_target coop coop_game)
+        if(TARGET ${game_target})
+            target_link_libraries(${game_target} PRIVATE mealkit_script)
+            target_compile_definitions(${game_target} PRIVATE COOP_HAS_SCRIPT=1)
+        endif()
+    endforeach()
+endif()
 # Voice chat when the engine build has the opt-in voice module (modules/voice): push-to-talk, a speaking dot on the name tag
 if(TARGET mealkit_voice)
     foreach(game_target coop coop_game)

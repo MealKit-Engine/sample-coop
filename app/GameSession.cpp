@@ -82,6 +82,10 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
 #if COOP_HAS_VOICE
     game::addBenchmarkSection("voice", [] { return voice::bandwidthText(voice::measureBandwidth()); }); // the --benchmark report gets the voice bandwidth row
 #endif
+#if COOP_HAS_SCRIPT
+    // View scripts of the game and its mods hear the feedback events; a script's value "hud" is shown on the HUD
+    m_scripts = std::make_unique<script::FeedbackScripts>(ctx.feedback, [](std::string_view line) { MEALKIT_INFO("%.*s", static_cast<int>(line.size()), line.data()); });
+#endif
     loadSave(ctx.userFolder);
     ++m_save.matchesStarted;
     game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
@@ -92,6 +96,9 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
 
 // Match end (back to lobby, left, disconnected): discard the World and close match screens. The save remains
 void GameSession::stop(game::GameContext& ctx) {
+#if COOP_HAS_SCRIPT
+    m_scripts.reset();
+#endif
     sim().stop();
     ctx.audio.stopMusic(1.0f);
     ctx.audio.setSnapshot("pause", false);
@@ -221,6 +228,12 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
             if (mask & (1u << i)) list += (list.empty() ? "" : ", ") + names[i];
         m_hudVm.waiting = ctx.strings.format("hud.waiting", {{"names", list}});
     }
+#if COOP_HAS_SCRIPT
+    if (m_scripts) {
+        m_scripts->update(dt);
+        m_hudVm.scriptText = m_scripts->value("hud");
+    }
+#endif
     m_hudVm.totalFalls = m_save.falls;
     m_hudVm.playMinutes = static_cast<u32>(m_save.playSeconds / 60.0f);
     for (const ui::Action& a : ctx.ui.actions())

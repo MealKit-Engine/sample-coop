@@ -1,0 +1,5 @@
+# Example mod with a view script (docs/MODDING.md "Scripts"): shows how many times anyone pushed this match.
+id = push-counter
+version = 1.0
+title = Push counter (script)
+order = 20
