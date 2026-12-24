@@ -115,6 +115,7 @@ sub.push = [push]
 sub.bounce = [jump pad bounce]
 sub.spawn = [someone appears]
 sub.fall = [falling scream]
+sub.go = [starting bell]
 
 # Co-op HUD
 hud.downed = You are down! A teammate standing next to you lifts you up ({revive}%)

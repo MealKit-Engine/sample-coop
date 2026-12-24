@@ -76,6 +76,8 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     m_view.animTime = -1.0;
     m_view.animStates.load(); // assets/animation/<set>.anim (character animation states)
     m_hudVm = {};
+    // Match sounds (assets/sounds.events "bank match") are in memory from here on; the loading screen hides the wait
+    ctx.audio.setBanks({"match"});
     // Music (assets/sounds.events "music arena"): bass alone until the round starts, the tension parameter brings in drums and arpeggio
     ctx.audio.setGlobalParam("tension", 0.0f);
     ctx.audio.playMusic("arena");
@@ -101,6 +103,7 @@ void GameSession::stop(game::GameContext& ctx) {
 #endif
     sim().stop();
     ctx.audio.stopMusic(1.0f);
+    ctx.audio.stopLines(); // the bank stays: start() of the next match loads what it needs
     ctx.audio.setSnapshot("pause", false);
     if (m_hud) ctx.ui.close(m_hud);
     if (m_nameTag) ctx.ui.close(m_nameTag);
@@ -189,6 +192,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
             m_camera.brain.setActive(look.camera.resultsCamera, phase == MatchPhase::Results); // game code only switches cameras on/off
             // Music follows the phase: full while playing, half at round end/results (with a stinger on the next bar, which ducks the music)
             ctx.audio.setGlobalParam("tension", phase == MatchPhase::Playing ? 1.0f : phase >= MatchPhase::RoundEnd ? 0.5f : 0.0f);
+            if (phase == MatchPhase::Playing) ctx.audio.say2D("line_go"); // a dialogue line: later ones wait for it
             if (phase == MatchPhase::RoundEnd) ctx.audio.stinger("stinger", audio::Quantize::Bar);
             m_lastPhase = phase;
         }

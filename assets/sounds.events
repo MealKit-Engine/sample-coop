@@ -37,6 +37,7 @@ pitchAtMin 1.15
 pitchAtMax 0.9
 minDistance 3
 maxDistance 45
+bank match
 priority 30
 maxInstances 6
 steal quietest
@@ -46,6 +47,7 @@ clips sounds/push.wav
 pitchRandom 0.05
 minDistance 4
 maxDistance 50
+bank match
 priority 70
 maxInstances 4
 subtitle sub.push
@@ -56,6 +58,7 @@ volume 0.6
 pitchRandom 0.06
 minDistance 3
 maxDistance 35
+bank match
 priority 60
 maxInstances 4
 cooldown 0.05
@@ -65,6 +68,7 @@ clips sounds/bounce.wav
 volume 0.8
 minDistance 4
 maxDistance 50
+bank match
 priority 60
 maxInstances 3
 subtitle sub.bounce
@@ -74,6 +78,7 @@ clips sounds/spawn.wav
 volume 0.7
 minDistance 4
 maxDistance 50
+bank match
 priority 50
 maxInstances 4
 subtitle sub.spawn
@@ -83,6 +88,7 @@ clips sounds/fall.wav
 volume 0.7
 minDistance 6
 maxDistance 80
+bank match
 priority 60
 maxInstances 3
 subtitle sub.fall
@@ -94,6 +100,16 @@ spatial false
 bus voice
 priority 95
 maxInstances 1
+
+event line_go
+clips sounds/announce.wav
+volume 0.7
+spatial false
+bus voice
+bank match
+priority 90
+maxInstances 1
+subtitle sub.go
 
 event ui_click
 clips sounds/ui_click.wav

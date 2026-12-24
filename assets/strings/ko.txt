@@ -115,6 +115,7 @@ sub.push = [밀치는 소리]
 sub.bounce = [점프대 튕기는 소리]
 sub.spawn = [나타나는 소리]
 sub.fall = [떨어지는 비명]
+sub.go = [시작을 알리는 종소리]
 
 # Co-op HUD
 hud.downed = 쓰러졌다! 동료가 옆에 서면 일어난다 ({revive}%)
