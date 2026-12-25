@@ -43,7 +43,6 @@ maxInstances 6
 steal quietest
 
 event push
-clips sounds/push.wav
 pitchRandom 0.05
 minDistance 4
 maxDistance 50
@@ -55,6 +54,15 @@ parameter far
 far.max 50
 far.source distance
 curve far lowpass 8:20000:exp 50:1500
+track body
+clip whoosh sounds/push.wav
+whoosh.in body
+group thud shuffle
+thud.in body
+thud.clips sounds/hit_1.wav sounds/hit_2.wav sounds/hit_3.wav
+thud.at 0.05
+thud.volume 0.5
+thud.pitchRandom 0.1
 
 event jump
 clips sounds/jump.wav
