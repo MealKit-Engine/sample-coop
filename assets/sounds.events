@@ -8,6 +8,14 @@ duckRelease 1.2
 
 mixbus sfx
 reverb true
+send arena 0.18
+
+mixbus arena
+effect room reverb
+room.room 0.35
+room.damp 0.6
+room.wet 1
+room.dry 0
 
 snapshot pause
 fade 0.25
