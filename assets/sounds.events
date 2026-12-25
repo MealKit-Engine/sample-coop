@@ -1,5 +1,5 @@
 # MealKit audio events. Edit them in MkAudio or by hand: "event|mixbus|snapshot|music <name>", then "key value" lines.
-@format audio-events 2
+@format audio-events 3
 
 mixbus music
 duckBy voice
@@ -51,6 +51,10 @@ bank match
 priority 70
 maxInstances 4
 subtitle sub.push
+parameter far
+far.max 50
+far.source distance
+curve far lowpass 8:20000:exp 50:1500
 
 event jump
 clips sounds/jump.wav
