@@ -207,6 +207,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     };
     if (!m_flow.pausesSimulation()) sim().update(session, dt, sample, onTick); // pause in solo play halts the match
     ctx.audio.setSnapshot(sounds::snapshot::pause, m_flow.blocksInput()); // menus over the match: music and effects muffled (snapshot "pause")
+    if (!ctx.audio.playing(m_wind)) m_wind = ctx.audio.play2D(sounds::event::wind); // it ends when the player changes the speakers
 
     // Moving my character ahead: by my movement inputs sent but not yet executed (view only, only during play)
     const World& world = sim().world();
