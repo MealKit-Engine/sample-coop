@@ -79,6 +79,7 @@ reaction RoundEnd
   sound ui_confirm
 
 reaction Footstep
+  sound step
   effect dust
 
 reaction CutsceneStart

@@ -72,6 +72,28 @@ thud.at 0.05
 thud.volume 0.5
 thud.pitchRandom 0.1
 
+event step
+container switch
+param surface
+volume 0.35
+volumeRandom 0.2
+pitchRandom 0.08
+minDistance 2
+maxDistance 18
+bank match
+priority 10
+maxInstances 6
+steal quietest
+parameter surface
+surface.max 1
+surface.state dirt 0
+surface.state wood 1
+group soft shuffle
+soft.clips sounds/step_dirt_1.wav sounds/step_dirt_2.wav
+soft.when dirt
+clip hard sounds/step_wood.wav
+hard.when wood
+
 event jump
 clips sounds/jump.wav
 volume 0.6

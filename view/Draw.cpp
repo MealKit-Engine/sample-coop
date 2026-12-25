@@ -75,10 +75,10 @@ void onWorldEvent(const GameEvent& e, const WorldState& state, f64 viewTime, Wor
     view.flashes.push_back({e.position + Vec3{0.0f, 1.0f, 0.0f}, viewTime});
 }
 
-void drawGoal(const World& world, const ViewTuning& look, render::MeshId box, render::DrawList& out) {
+void drawGoal(const World& world, const ViewTuning& look, f32 pulse, render::MeshId box, render::DrawList& out) {
     if (!world.hasGoal) return;
     const Vec3 center = (world.goalMin + world.goalMax) * 0.5f;
-    const f32 w = look.goalBeamWidth;
+    const f32 w = look.goalBeamWidth * (1.0f + look.goalPulse * pulse);
     out.add(box, {Vec3{center.x, world.goalMin.y + look.goalBeamHeight * 0.5f, center.z}, look.goalColor.value, {},
                   {w, look.goalBeamHeight, w}, 0});
 }

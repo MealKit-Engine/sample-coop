@@ -106,6 +106,8 @@ MEALKIT_STRUCT(ViewTuning) {
     MEALKIT_FIELD(mealkit::u32, badPingMs, 150, "핑을 나쁨(빨강)으로 보이는 왕복 시간 (ms)");
     MEALKIT_FIELD(Color, goalColor, (Color::rgb(255, 214, 90)), "목표 지점 기둥 색");
     MEALKIT_FIELD(f32, goalBeamWidth, 0.6f, "목표 지점 기둥 굵기 (m)");
+    MEALKIT_FIELD(f32, goalPulse, 0.35f, "음악 박자마다 목표 지점 기둥이 굵어지는 정도 (0이면 없음)");
+    MEALKIT_FIELD(f32, goalPulseSeconds, 0.25f, "굵어진 기둥이 돌아오는 시간 (초)");
     MEALKIT_FIELD(f32, goalBeamHeight, 30.0f, "목표 지점 기둥 높이 (m)");
 };
 
