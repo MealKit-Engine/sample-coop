@@ -82,6 +82,7 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     // Music (assets/sounds.events "music arena"): bass alone until the round starts, the tension parameter brings in drums and arpeggio
     ctx.audio.setGlobalParam("tension", 0.0f);
     ctx.audio.playMusic(sounds::music::arena);
+    m_wind = ctx.audio.play2D(sounds::event::wind); // a loop, until stop()
     // View only: the simulation never hears of a beat. A rule that follows the music would count ticks
     m_pulse = 0.0f;
     m_beat = ctx.audio.listen(audio::noticeBit(audio::NoticeKind::MusicBeat), sounds::music::arena, [this](const audio::Notice&) { m_pulse = 1.0f; });
@@ -107,6 +108,7 @@ void GameSession::stop(game::GameContext& ctx) {
 #endif
     sim().stop();
     m_beat.reset();
+    ctx.audio.stop(m_wind, 1.0f);
     ctx.audio.stopMusic(1.0f);
     ctx.audio.stopLines(); // the bank stays: start() of the next match loads what it needs
     ctx.audio.setSnapshot(sounds::snapshot::pause, false);

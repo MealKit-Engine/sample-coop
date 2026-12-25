@@ -153,6 +153,19 @@ priority 90
 maxInstances 1
 subtitle sub.go
 
+# A sound without a file: made while it plays, and stronger while a round is on (the music's parameter)
+event wind
+spatial false
+loop true
+volume 0.25
+priority 5
+maxInstances 1
+parameter tension
+synth air wind
+air.tone 350
+air.gust 0.5
+curve tension air.strength 0:0.25 1:0.5
+
 event ui_click
 clips sounds/ui_click.wav
 spatial false
