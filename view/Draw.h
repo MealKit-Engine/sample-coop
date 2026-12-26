@@ -53,7 +53,7 @@ void applyProbes(const mealkit::scene::Scene& scene, mealkit::asset::ModelCache&
 void drawScene(const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& models, const Vec3& eye, mealkit::f64 viewTime,
                mealkit::render::DrawList& out);
 // The goal: a tall beam at the GoalArea center (the area itself isn't drawn in the game)
-void drawGoal(const World& world, const ViewTuning& look, mealkit::render::MeshId box, mealkit::render::DrawList& out);
+void drawGoal(const World& world, const ViewTuning& look, f32 pulse, mealkit::render::MeshId box, mealkit::render::DrawList& out);
 // Draws Pawns interpolated by alpha between the previous and current tick (downed heroes grey with a revive bar).
 // localOffset: only my character is drawn moved further (prediction)
 void drawWorld(const World& world, const WorldState& previous, const WorldState& current, f32 alpha, u8 localPlayer, mealkit::f64 now,

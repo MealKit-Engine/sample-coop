@@ -75,6 +75,9 @@ private:
     mealkit::f64 m_cameraTime = 0.0, m_menuTime = 0.0; // last buildFrame times (camera dt)
     Effects m_effects;              // tick events → view effects
     mealkit::f64 m_viewTime = 0.0;  // clock for view effects (sum of update dt)
+    f32 m_pulse = 0.0f;             // the goal beam on the music's beat: 1 at the beat, then down to 0
+    mealkit::audio::Subscription m_beat; // held here: the callback writes m_pulse, so it must not outlive this object
+    mealkit::audio::Handle m_wind;       // outdoor wind, made without a sound file
     // Game screen UI (assets/ui): HUD and name tags above characters (world-space UI)
     mealkit::u32 m_hud = 0, m_nameTag = 0;
     HudVm m_hudVm;

@@ -52,6 +52,10 @@ settings.audio.sfx = 효과음
 settings.audio.ui = 인터페이스 소리
 settings.audio.voice = 음성
 settings.audio.muteUnfocused = 창이 뒤에 있으면 소리 끄기
+settings.audio.output = 출력 프리셋
+settings.audio.output.none = 없음
+settings.audio.surround = 서라운드 스피커
+settings.audio.headphones = 헤드폰 입체 음향
 settings.voice.mode = 음성 채팅
 settings.voice.mode.Off = 끔
 settings.voice.mode.PushToTalk = 눌러서 말하기
@@ -65,6 +69,8 @@ settings.controls.padSensitivity = 게임패드 감도
 settings.controls.padInvertY = 게임패드 Y축 반전
 settings.controls.toggleHolds = 누르고 있기 대신 토글
 settings.gameplay.language = 언어
+settings.gameplay.voiceLanguage = 음성 언어
+settings.gameplay.voiceLanguage.text = 글과 같게
 settings.gameplay.uiScale = 인터페이스 크기
 settings.gameplay.subtitles = 자막
 settings.keys.none = 없음
@@ -115,6 +121,7 @@ sub.push = [밀치는 소리]
 sub.bounce = [점프대 튕기는 소리]
 sub.spawn = [나타나는 소리]
 sub.fall = [떨어지는 비명]
+sub.go = [시작을 알리는 종소리]
 
 # Co-op HUD
 hud.downed = 쓰러졌다! 동료가 옆에 서면 일어난다 ({revive}%)

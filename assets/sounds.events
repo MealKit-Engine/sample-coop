@@ -1,5 +1,5 @@
 # MealKit audio events. Edit them in MkAudio or by hand: "event|mixbus|snapshot|music <name>", then "key value" lines.
-@format audio-events 2
+@format audio-events 3
 
 mixbus music
 duckBy voice
@@ -8,6 +8,14 @@ duckRelease 1.2
 
 mixbus sfx
 reverb true
+send arena 0.18
+
+mixbus arena
+effect room reverb
+room.room 0.35
+room.damp 0.6
+room.wet 1
+room.dry 0
 
 snapshot pause
 fade 0.25
@@ -37,18 +45,54 @@ pitchAtMin 1.15
 pitchAtMax 0.9
 minDistance 3
 maxDistance 45
+bank match
 priority 30
 maxInstances 6
 steal quietest
 
 event push
-clips sounds/push.wav
 pitchRandom 0.05
 minDistance 4
 maxDistance 50
+bank match
 priority 70
 maxInstances 4
 subtitle sub.push
+parameter far
+far.max 50
+far.source distance
+curve far lowpass 8:20000:exp 50:1500
+track body
+clip whoosh sounds/push.wav
+whoosh.in body
+group thud shuffle
+thud.in body
+thud.clips sounds/hit_1.wav sounds/hit_2.wav sounds/hit_3.wav
+thud.at 0.05
+thud.volume 0.5
+thud.pitchRandom 0.1
+
+event step
+container switch
+param surface
+volume 0.35
+volumeRandom 0.2
+pitchRandom 0.08
+minDistance 2
+maxDistance 18
+bank match
+priority 10
+maxInstances 6
+steal quietest
+parameter surface
+surface.max 1
+surface.state dirt 0
+surface.state wood 1
+group soft shuffle
+soft.clips sounds/step_dirt_1.wav sounds/step_dirt_2.wav
+soft.when dirt
+clip hard sounds/step_wood.wav
+hard.when wood
 
 event jump
 clips sounds/jump.wav
@@ -56,6 +100,7 @@ volume 0.6
 pitchRandom 0.06
 minDistance 3
 maxDistance 35
+bank match
 priority 60
 maxInstances 4
 cooldown 0.05
@@ -65,6 +110,7 @@ clips sounds/bounce.wav
 volume 0.8
 minDistance 4
 maxDistance 50
+bank match
 priority 60
 maxInstances 3
 subtitle sub.bounce
@@ -74,6 +120,7 @@ clips sounds/spawn.wav
 volume 0.7
 minDistance 4
 maxDistance 50
+bank match
 priority 50
 maxInstances 4
 subtitle sub.spawn
@@ -83,6 +130,7 @@ clips sounds/fall.wav
 volume 0.7
 minDistance 6
 maxDistance 80
+bank match
 priority 60
 maxInstances 3
 subtitle sub.fall
@@ -94,6 +142,29 @@ spatial false
 bus voice
 priority 95
 maxInstances 1
+
+event line_go
+clips sounds/announce.wav
+volume 0.7
+spatial false
+bus voice
+bank match
+priority 90
+maxInstances 1
+subtitle sub.go
+
+# A sound without a file: made while it plays, and stronger while a round is on (the music's parameter)
+event wind
+spatial false
+loop true
+volume 0.25
+priority 5
+maxInstances 1
+parameter tension
+synth air wind
+air.tone 350
+air.gust 0.5
+curve tension air.strength 0:0.25 1:0.5
 
 event ui_click
 clips sounds/ui_click.wav

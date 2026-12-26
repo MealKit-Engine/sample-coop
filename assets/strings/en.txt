@@ -52,6 +52,10 @@ settings.audio.sfx = Effects
 settings.audio.ui = Interface sounds
 settings.audio.voice = Voice
 settings.audio.muteUnfocused = Mute in the background
+settings.audio.output = Output preset
+settings.audio.output.none = None
+settings.audio.surround = Surround speakers
+settings.audio.headphones = 3D sound for headphones
 settings.voice.mode = Voice chat
 settings.voice.mode.Off = Off
 settings.voice.mode.PushToTalk = Push to talk
@@ -65,6 +69,8 @@ settings.controls.padSensitivity = Gamepad sensitivity
 settings.controls.padInvertY = Invert gamepad Y
 settings.controls.toggleHolds = Toggle instead of holding buttons
 settings.gameplay.language = Language
+settings.gameplay.voiceLanguage = Voice language
+settings.gameplay.voiceLanguage.text = Like the text
 settings.gameplay.uiScale = Interface size
 settings.gameplay.subtitles = Subtitles
 settings.keys.none = None
@@ -115,6 +121,7 @@ sub.push = [push]
 sub.bounce = [jump pad bounce]
 sub.spawn = [someone appears]
 sub.fall = [falling scream]
+sub.go = [starting bell]
 
 # Co-op HUD
 hud.downed = You are down! A teammate standing next to you lifts you up ({revive}%)

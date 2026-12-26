@@ -2,6 +2,7 @@
 #include "app/Headless.h"
 #include "sim/Loadout.h"
 #include "sim/Commands.h"
+#include "mealkit_sounds.h" // names of assets/sounds.events, made by the build
 
 #include "mealkit/feedback/Feedback.h"
 #include "mealkit/game/BenchmarkExtras.h"
@@ -76,9 +77,15 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     m_view.animTime = -1.0;
     m_view.animStates.load(); // assets/animation/<set>.anim (character animation states)
     m_hudVm = {};
+    // Match sounds (assets/sounds.events "bank match") are in memory from here on; the loading screen hides the wait
+    ctx.audio.setBanks({"match"});
     // Music (assets/sounds.events "music arena"): bass alone until the round starts, the tension parameter brings in drums and arpeggio
     ctx.audio.setGlobalParam("tension", 0.0f);
-    ctx.audio.playMusic("arena");
+    ctx.audio.playMusic(sounds::music::arena);
+    m_wind = ctx.audio.play2D(sounds::event::wind); // a loop, until stop()
+    // View only: the simulation never hears of a beat. A rule that follows the music would count ticks
+    m_pulse = 0.0f;
+    m_beat = ctx.audio.listen(audio::noticeBit(audio::NoticeKind::MusicBeat), sounds::music::arena, [this](const audio::Notice&) { m_pulse = 1.0f; });
 #if COOP_HAS_VOICE
     game::addBenchmarkSection("voice", [] { return voice::bandwidthText(voice::measureBandwidth()); }); // the --benchmark report gets the voice bandwidth row
 #endif
@@ -100,8 +107,11 @@ void GameSession::stop(game::GameContext& ctx) {
     m_scripts.reset();
 #endif
     sim().stop();
+    m_beat.reset();
+    ctx.audio.stop(m_wind, 1.0f);
     ctx.audio.stopMusic(1.0f);
-    ctx.audio.setSnapshot("pause", false);
+    ctx.audio.stopLines(); // the bank stays: start() of the next match loads what it needs
+    ctx.audio.setSnapshot(sounds::snapshot::pause, false);
     if (m_hud) ctx.ui.close(m_hud);
     if (m_nameTag) ctx.ui.close(m_nameTag);
     m_hud = m_nameTag = 0;
@@ -153,6 +163,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
         m_camera.release(ctx.window);
     const bool hitStop = ctx.feedback.hitStop(); // freezes only the view: view clock/effects/camera focus (the simulation continues)
     if (!hitStop) m_viewTime += dt;
+    m_pulse = std::max(m_pulse - static_cast<f32>(dt) / std::max(look.goalPulseSeconds, 0.01f), 0.0f);
     m_view.animStates.poll(dt); // edits to the .anim files apply while playing
     m_camera.cutscenes.poll(dt);
     m_effects.prune(m_viewTime, look.shockwave);
@@ -189,12 +200,14 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
             m_camera.brain.setActive(look.camera.resultsCamera, phase == MatchPhase::Results); // game code only switches cameras on/off
             // Music follows the phase: full while playing, half at round end/results (with a stinger on the next bar, which ducks the music)
             ctx.audio.setGlobalParam("tension", phase == MatchPhase::Playing ? 1.0f : phase >= MatchPhase::RoundEnd ? 0.5f : 0.0f);
-            if (phase == MatchPhase::RoundEnd) ctx.audio.stinger("stinger", audio::Quantize::Bar);
+            if (phase == MatchPhase::Playing) ctx.audio.say2D(sounds::event::line_go); // a dialogue line: later ones wait for it
+            if (phase == MatchPhase::RoundEnd) ctx.audio.stinger(sounds::event::stinger, audio::Quantize::Bar);
             m_lastPhase = phase;
         }
     };
     if (!m_flow.pausesSimulation()) sim().update(session, dt, sample, onTick); // pause in solo play halts the match
-    ctx.audio.setSnapshot("pause", m_flow.blocksInput()); // menus over the match: music and effects muffled (snapshot "pause")
+    ctx.audio.setSnapshot(sounds::snapshot::pause, m_flow.blocksInput()); // menus over the match: music and effects muffled (snapshot "pause")
+    if (!ctx.audio.playing(m_wind)) m_wind = ctx.audio.play2D(sounds::event::wind); // it ends when the player changes the speakers
 
     // Moving my character ahead: by my movement inputs sent but not yet executed (view only, only during play)
     const World& world = sim().world();
@@ -296,7 +309,7 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
 
     drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, out);
     m_view.animEvents.clear();
-    drawGoal(sim().world(), look, ctx.models.boxMesh(), out);
+    drawGoal(sim().world(), look, m_pulse, ctx.models.boxMesh(), out);
     drawWorld(sim().world(), previous, current, alpha, localPlayer, now, m_viewTime, look, ctx.models, m_view, out, m_prediction.offset);
     for (const WorldView::AnimEvent& e : m_view.animEvents) ctx.feedback.play(e.row, e.position); // footsteps etc. (feedback table rows)
     // Name tags above characters (world-space UI): above the interpolated position
