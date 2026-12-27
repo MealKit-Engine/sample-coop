@@ -17,6 +17,7 @@ scale 96 16 96
 color FF6E9C76
 flags 0
 field heightmap terrain/hills.png
+field surface dirt
 end
 
 entity
@@ -219,4 +220,76 @@ field priority 20
 field active false
 field lookAt Goal
 field blendSeconds 1.5
+end
+
+entity
+id 18
+name Goal Plank 1
+kind decoration
+position 28 2.624 34.36
+rotation 0.164581 0 -0.0318916 0.985848
+scale 4 0.12 1
+color FF4E6480
+flags 0
+field surface wood
+end
+
+entity
+id 19
+name Goal Plank 2
+kind decoration
+position 28 2.263 35.41
+rotation 0.162906 0 -0.0324988 0.986106
+scale 4 0.12 1
+color FF4E6480
+flags 0
+field surface wood
+end
+
+entity
+id 20
+name Goal Plank 3
+kind decoration
+position 28 1.908 36.46
+rotation 0.16035 0 -0.0335674 0.986489
+scale 4 0.12 1
+color FF4E6480
+flags 0
+field surface wood
+end
+
+entity
+id 21
+name Goal Plank 4
+kind decoration
+position 28 1.56 37.51
+rotation 0.157105 0 -0.0349988 0.986962
+scale 4 0.12 1
+color FF4E6480
+flags 0
+field surface wood
+end
+
+entity
+id 22
+name Goal Plank 5
+kind decoration
+position 28 1.219 38.56
+rotation 0.153387 0 -0.0367999 0.987481
+scale 4 0.12 1
+color FF4E6480
+flags 0
+field surface wood
+end
+
+entity
+id 23
+name Goal Plank 6
+kind decoration
+position 28 0.8872 39.61
+rotation 0.149219 0 -0.0388636 0.98804
+scale 4 0.12 1
+color FF4E6480
+flags 0
+field surface wood
 end

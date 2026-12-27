@@ -108,6 +108,7 @@ void drawWorld(const World& world, const WorldState& previous, const WorldState&
     events.clear();
     view.hitTime.resize(current.pawns.capacity(), -1.0);
     view.facing.resize(current.pawns.capacity(), 0.0f);
+    view.strideHalf.resize(current.pawns.capacity(), 0);
     for (auto [id, b] : current.pawns) {
         const Pawn* before = previous.pawns.get(id); // Pawns created this tick have no previous state
         const Pawn& a = before ? *before : b;
@@ -138,6 +139,11 @@ void drawWorld(const World& world, const WorldState& previous, const WorldState&
             for (u32 i = 0; i < sim::kRagdollParts; ++i)
                 out.add(box, {lerp(ra.partPositions[i], rb.partPositions[i], alpha) + offset, color.value,
                               nlerp(ra.partRotations[i], rb.partRotations[i], alpha), sim::ragdollPartSize(i, rb.height), flags});
+            // Footsteps: a leg is furthest ahead, and its foot comes down, where the cosine of the gait's phase changes its sign (sim::ragdollGait)
+            const u8 half = std::cos(rb.phase) > 0.0f ? 1 : 0;
+            const bool walks = b.velocity.x * b.velocity.x + b.velocity.z * b.velocity.z > pl.turnMinSpeed * pl.turnMinSpeed;
+            if (before && half != view.strideHalf[id.slot] && walks && b.mover.grounded != 0 && !b.downed) view.animEvents.push_back({"Footstep", pos});
+            view.strideHalf[id.slot] = half;
         } else if (figure) { // skinned character: the state table picks clips from movement parameters (assets/animation/<set>.anim)
             WorldView::Anim& anim = view.anims[id.slot];
             if (!before) anim.instance = {};
