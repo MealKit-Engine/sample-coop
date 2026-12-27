@@ -78,8 +78,8 @@ param surface
 volume 0.35
 volumeRandom 0.2
 pitchRandom 0.08
-minDistance 2
-maxDistance 18
+minDistance 3
+maxDistance 35
 bank match
 priority 10
 maxInstances 6

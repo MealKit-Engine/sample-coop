@@ -29,6 +29,7 @@ struct WorldView {
         mealkit::asset::AnimParams params;
     };
     std::vector<Anim> anims;
+    std::vector<mealkit::u8> strideHalf; // per Pawn slot: which half of its gait an active ragdoll is in (footsteps)
     mealkit::asset::AnimStates animStates; // loaded by GameSession, reloaded when the file changes
     mealkit::f64 animTime = -1.0;          // view time of the last animation update (negative = none yet)
     struct AnimEvent {
