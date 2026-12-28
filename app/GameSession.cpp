@@ -7,6 +7,7 @@
 #include "mealkit/feedback/Feedback.h"
 #include "mealkit/game/BenchmarkExtras.h"
 #include "mealkit/game/GameData.h"
+#include "mealkit/game/LiveData.h"
 #include "mealkit/game/Loadout.h"
 #include "mealkit/game/MatchService.h"
 #include "mealkit/game/Save.h"
@@ -55,6 +56,19 @@ void GameSession::lobby(session::Session& session, const game::PlayOptions& opti
     Loadout l;
     l.body = m_save.lobbyChoice;
     game::setLoadout(session, l);
+}
+
+bool GameSession::reloadData(std::vector<std::string>& errors) {
+    if (!sim().started()) return false;
+    Headless::Rules rules;
+    if (!Headless::loadRules(rules, errors)) return false;
+    bool ok = true;
+    sim().modifyWorlds([&](World& world) { // the shadow World comes to the same answer as the real one
+        errors.clear();
+        ok = world.systems.reload(rules.composition, rules.flowRows, world.state.parts, world.state.tick, errors);
+        if (ok) game::updateRows(world.bodyKinds, rules.bodyKinds); // heroes that exist keep the mass they were made with
+    });
+    return ok;
 }
 
 void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const game::PlayOptions& options) {
@@ -131,14 +145,13 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     // Screen flow: opens screens matching the session phase and handles buttons (menu/lobby/pause/results/chat)
     screens::FlowGame flow;
     flow.playerColors = look.playerColors;
-    flow.resultsSeconds = look.resultsSeconds;
-    flow.chatShowSeconds = look.chatShowSeconds;
     flow.choices = kBodyKeys;
     flow.memberChoice = memberBody;
     if (sim().started()) {
         const WorldState& s = sim().world().state;
+        if (const screens::Tuning* t = sim().world().systems.viewSettings<screens::Tuning>("screens")) screens::applyTuning(flow, *t);
         flow.inMatch = true;
-        flow.results = s.flow.phase == MatchPhase::Results;
+        flow.results = matchFlow(s).phase == MatchPhase::Results;
         flow.playerCount = s.playerCount;
         for (u32 i = 0; i < s.playerCount; ++i) flow.score[i] = s.slots[i].revives; // results rank: most teammates revived
     }
@@ -154,7 +167,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
 
     const bool menuOpen = m_flow.blocksInput(); // during pause/chat/results: the character stands still and the camera stays
     if (!menuOpen && !m_camera.brain.blocksInput()) {
-        m_camera.control(ctx.window, ctx.actions, look.camera);
+        m_camera.control(ctx.window, ctx.actions, sim().world().systems);
         m_input.poll(ctx.actions);
         // Debug cheats don't modify state directly; they're sent as confirmed commands (all peers process them on the same tick)
         if (ctx.actions.pressed("debug.shockwave")) sim::sendCommand(session, DebugStunAll{});
@@ -192,7 +205,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
         }
         if (saveNow) game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
         // Staging from simulation phases: every peer sees the same tick, so shared cutscenes start together
-        const MatchPhase phase = world.state.flow.phase;
+        const MatchPhase phase = matchFlow(world.state).phase;
         if (phase != m_lastPhase) {
             if (phase == MatchPhase::Countdown && !look.camera.introCutscene.empty())
                 m_camera.brain.playCutscene(m_camera.cutscenes, look.camera.introCutscene);
@@ -214,7 +227,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     const u8 me = session.localPlayer();
     m_prediction.begin();
     sim().forEachPendingInput([&](u32, const session::PlayerInput& in) { m_prediction.addInput(world, me, in); });
-    m_prediction.update(static_cast<f32>(dt), look.prediction, world.state.flow.phase == MatchPhase::Playing && playerPawn(world.state, me));
+    m_prediction.update(static_cast<f32>(dt), look.prediction, matchFlow(world.state).phase == MatchPhase::Playing && playerPawn(world.state, me));
 
     // Game screen UI: state → view model, button actions (changes to the simulation go through confirmed commands)
     std::array<std::string, session::kMaxPlayers> names;
@@ -344,7 +357,7 @@ void GameSession::debugUi(game::GameContext& ctx) {
     ImGui::SetNextWindowPos(ImVec2(ctx.viewport.x + 10.0f, ctx.viewport.y + 10.0f), ImGuiCond_FirstUseEver);
     if (ImGui::Begin("Coop", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
         ImGui::Text("tick %u | player %u of %u | phase %u", state.tick, ctx.session.localPlayer() + 1, state.playerCount,
-                    static_cast<u32>(state.flow.phase));
+                    static_cast<u32>(matchFlow(state).phase));
         ImGui::Text("pawns %u | moving bodies %u | goal %u ticks", state.pawns.count(), world.activeBodies(), state.goalTicks);
         for (u32 i = 0; i < state.playerCount; ++i)
             ImGui::Text("P%u downs %u revives %u", i + 1, state.slots[i].downs, state.slots[i].revives);

@@ -19,6 +19,16 @@ struct Headless {
     static void startWorld(World& world, const mealkit::game::MatchInfo& match, const Tuning& tuning,
                            const mealkit::scene::Scene& flatScene, mealkit::asset::ModelCache& models,
                            u32 physicsThreads);
+    // The rule files a match runs on. startWorld reads them for a new match, GameSession::reloadData puts edited ones into a running
+    // match (solo play). false: errors say why
+    struct Rules {
+        mealkit::sim::Table<BodyKind> bodyKinds;
+        mealkit::sim::Table<FlowRow> flowRows;     // tables/flow.table: what the composed systems' events do
+        mealkit::systems::Composition composition; // game.compose: which module systems the match and the Pawns have
+    };
+    static bool loadRules(Rules& rules, std::vector<std::string>& errors);
+    // The round of the match for the balance runs (mealkit/game/Rounds.h): side 0 is the team, no winner = the round was lost
+    static void round(const World& world, mealkit::game::RoundInfo& out);
     // Scripted input (--bot): wanders in a circle and periodically shoves/jumps
     static mealkit::session::PlayerInput botInput(u32 tick, u8 player);
     // Bot confirmed commands: an occasional debug stun (puts the command channel into determinism tests)

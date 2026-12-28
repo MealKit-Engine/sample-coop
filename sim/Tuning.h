@@ -11,12 +11,7 @@
 namespace coop {
 
 MEALKIT_STRUCT(Tuning) {
-    // Match (matchflow module modules/matchflow with coop rules: everyone wins or loses together)
-    MEALKIT_FIELD(mealkit::Ticks, countdown, mealkit::Ticks::seconds(3.0f), "시작 카운트다운 (초, 0이면 없음)");
-    MEALKIT_FIELD(mealkit::Ticks, roundLength, mealkit::Ticks::seconds(180.0f), "제한 시간 (초, 0이면 없음)");
-    MEALKIT_FIELD(mealkit::Ticks, roundEndDelay, mealkit::Ticks::seconds(4.0f), "결과를 보여 주는 시간 (초)");
-    MEALKIT_FIELD(mealkit::u32, rounds, 1, "라운드 수");
-    MEALKIT_FIELD(mealkit::u32, minPlayers, 1, "이만큼 모일 때까지 대기");
+    // Match: phases, rounds and time limits are `use matchflow` in assets/game.compose
     MEALKIT_FIELD(mealkit::Ticks, goalHold, mealkit::Ticks::seconds(1.0f), "모두 목표 안에 이만큼 있으면 성공 (초)");
     // Heroes (movement mode per body kind in tables/bodies.table)
     MEALKIT_FIELD(mealkit::sim::MoveTuning, move, {}, "영웅 이동");

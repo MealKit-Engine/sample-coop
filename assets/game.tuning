@@ -1,8 +1,5 @@
 # MealKit tuning (Tuning). Edit it in the editor's [Tuning] panel.
 @format tuning 1
-countdown 3
-roundLength 180
-roundEndDelay 4
 goalHold 1
 move.speed 6.5
 move.jumpSpeed 8

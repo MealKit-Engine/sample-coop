@@ -1,6 +1,6 @@
 #pragma once
 
-#include "screens/app/Flow.h" // source module modules/screens
+#include "screens/app/ScreensSystem.h" // source module modules/screens
 #include "app/ProjectSettings.h"
 #include "app/SaveData.h"
 #include "sim/World.h"
@@ -53,6 +53,7 @@ public:
     void update(mealkit::game::GameContext& ctx, mealkit::f64 dt) override;
     void buildFrame(mealkit::game::GameContext& ctx, mealkit::f64 now, mealkit::render::FrameParams& frame,
                     mealkit::render::DrawList& out) override;
+    bool reloadData(std::vector<std::string>& errors) override; // tables and game.compose edited during solo play
     void lobby(mealkit::session::Session& session, const mealkit::game::PlayOptions& options,
                const std::string& userFolder) override;
     void loadSave(const std::string& userFolder);

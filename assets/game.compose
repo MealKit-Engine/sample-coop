@@ -1,0 +1,26 @@
+# Which source module systems each kind has and the order they step (engine docs/MODULES.md "Composition").
+@format compose 1
+
+kind Match
+  # the match: phases, rounds and time limits in seconds. Everyone wins or loses together (coop): the round is lost when time runs
+  # out or when everybody is down at once (elimination), and won when all stand in the goal (goalHold in game.tuning)
+  use matchflow
+    minPlayers 1
+    countdown 3
+    roundLength 180
+    roundEndDelay 4
+    rounds 1
+    elimination true
+    coop true
+  # the screens around the match: how long results stay, how long chat lines stay on the HUD
+  use screens
+    resultsSeconds 20
+    chatShowSeconds 8
+  # how far the camera turns and zooms
+  use camrig
+    sensitivity 0.005
+    zoomStep 2
+
+order
+  matchflow
+  flow
