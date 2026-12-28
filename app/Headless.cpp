@@ -3,6 +3,8 @@
 #include "sim/Loadout.h"
 #include "sim/Commands.h"
 
+#include "mealkit/core/Composition.h"
+#include "mealkit/core/Log.h"
 #include "mealkit/data/Tables.h"
 #include "mealkit/game/Loadout.h"
 #include "mealkit/sim/Commands.h"
@@ -21,17 +23,25 @@ i8 quantize(f32 v) { return static_cast<i8>(std::lround(std::clamp(v, -1.0f, 1.0
 } // namespace
 
 // Tables are read from files every match (per-match loading, docs/CODING_MODEL.md "Asset references and loading").
+bool Headless::loadRules(Rules& rules, std::vector<std::string>& errors) {
+    data::loadTable(rules.bodyKinds);
+    data::loadTable(rules.flowRows);
+    return systems::loadComposition(rules.composition, errors);
+}
+
 void Headless::startWorld(World& world, const game::MatchInfo& match, const Tuning& tuning,
                           const scene::Scene& flatScene, asset::ModelCache& models, u32 physicsThreads) {
-    sim::Table<BodyKind> bodyKinds;
-    data::loadTable(bodyKinds);
+    Rules rules;
+    std::vector<std::string> problems;
+    if (!loadRules(rules, problems))
+        for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
     std::vector<u32> bodies(match.playerCount, 0u); // match start data (players who didn't send one get the first body)
     for (u32 p = 0; p < match.playerCount; ++p) {
         Loadout l;
         if (game::readLoadout(match, p, l)) bodies[p] = l.body;
     }
-    world.reset(match.seed, match.playerCount, tuning, bodyKinds, bodies, flatScene, models,
-                reflect::tickRate(), physicsThreads); // tick rate: mealkit.project (goes into the content hash)
+    world.reset(match.seed, match.playerCount, tuning, rules.bodyKinds, bodies, flatScene, models,
+                reflect::tickRate(), rules.composition, rules.flowRows, physicsThreads); // tick rate: mealkit.project (goes into the content hash)
 }
 
 // Outside the simulation, so trig is fine (only the resulting bytes go in as input)
@@ -58,6 +68,11 @@ void Headless::botLoadout(u8 player, session::Session& session) {
     Loadout l;
     l.body = player % 3u; // normal, light, heavy (bodies.table order, all active ragdolls)
     game::setLoadout(session, l);
+}
+
+void Headless::round(const World& world, game::RoundInfo& out) {
+    const matchflow::MatchFlow flow = matchFlow(world.state);
+    out = {flow.round, flow.phase == MatchPhase::Playing, flow.roundWinner}; // kNoSide is game::kNoWinner
 }
 
 void Headless::defaults(game::MatchOptions& options, const ProjectSettings& project) {

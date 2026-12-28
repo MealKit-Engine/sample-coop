@@ -1,12 +1,13 @@
 #pragma once
 
 #include "mealkit/asset/ModelCache.h"
+#include "mealkit/core/Composition.h"
 #include "mealkit/core/Math.h"
 #include "mealkit/core/Random.h"
 #include "mealkit/session/Session.h"
 #include "mealkit/physics/PhysicsWorld.h"
 #include "mealkit/scene/Scene.h"
-#include "matchflow/sim/MatchFlow.h" // source module modules/matchflow
+#include "matchflow/sim/MatchFlowSystem.h" // source module modules/matchflow
 #include "mealkit/sim/Movement.h"
 #include "mealkit/sim/NavGrid.h"
 #include "mealkit/sim/Pool.h"
@@ -114,13 +115,13 @@ using MatchPhase = matchflow::FlowPhase;
 
 MEALKIT_STRUCT(WorldState) {
     MEALKIT_FIELD(u32, tick, 0, "틱");
-    MEALKIT_FIELD(matchflow::MatchFlow, flow, {}, "매치 흐름 (단계, 라운드, 승패)");
     MEALKIT_FIELD(u32, playerCount, 0, "플레이어 수");
     MEALKIT_ARRAY(PlayerSlot, mealkit::session::kMaxPlayers, slots, "플레이어 슬롯");
     MEALKIT_FIELD(mealkit::sim::Pool<Controller>, controllers, {}, "컨트롤러");
     MEALKIT_FIELD(mealkit::sim::Pool<Pawn>, pawns, {}, "Pawn");
     MEALKIT_FIELD(mealkit::Pcg32, aiRng, {}, "AI 난수");
     MEALKIT_FIELD(u32, goalTicks, 0, "모두 목표 안에 있었던 틱");
+    MEALKIT_FIELD(mealkit::systems::ComponentStore, parts, {}, "모듈 컴포넌트 (assets/game.compose)");
 };
 
 struct World {
@@ -128,10 +129,12 @@ struct World {
     World(const World&) = delete;
     World& operator=(const World&) = delete;
 
+    // composition, flowRows: assets/game.compose and tables/flow.table (the app reads them).
     // playerBodies: bodies.table row index per player (loadout, 0 if none). physicsThreads = 0 matches the core count.
     void reset(u64 seed, u32 playerCount, const Tuning& tuning, const mealkit::sim::Table<BodyKind>& bodyKinds,
                const std::vector<u32>& playerBodies, const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& models,
-               u32 tickRate, u32 physicsThreads = 0);
+               u32 tickRate, const mealkit::systems::Composition& composition, const mealkit::sim::Table<FlowRow>& flowRows,
+               u32 physicsThreads = 0);
     void setTuning(const Tuning& value); // editor solo play only
     void step(const mealkit::session::TickInputs& inputs);
     u64 hash() const;
@@ -150,7 +153,8 @@ struct World {
     Vec3 goalMin, goalMax;                 // GoalArea: everyone up inside it wins the round
     bool hasGoal = false;
     Tuning tuning;
-    matchflow::MatchRules rules;
+    // Runs the module systems of state.parts as assets/game.compose says (set up at reset, the same on every peer, not state)
+    mealkit::systems::Runner systems;
     mealkit::sim::Table<BodyKind> bodyKinds;
     mealkit::sim::NavGrid nav;         // baked from the static scene (terrain, rocks) at reset, same on every peer
     mealkit::sim::NavSearch navSearch; // A* scratch memory (not state)
@@ -162,6 +166,8 @@ struct World {
 };
 
 // Lookups also used by the view side (read only)
+// Phase, round and winners. Without matchflow in game.compose the match has no phases: always Playing, no rounds
+matchflow::MatchFlow matchFlow(const WorldState& state);
 const Pawn* playerPawn(const WorldState& state, u32 slot); // nullptr while waiting to respawn
 u8 pawnPlayer(const WorldState& state, const Pawn& pawn);  // kNoPlayer for chasers
 const BodyKind* bodyOf(const World& world, u8 player);     // a hero's body kind (nullptr for chasers or an empty table)

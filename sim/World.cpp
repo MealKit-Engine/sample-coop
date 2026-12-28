@@ -13,6 +13,7 @@ namespace {
 
 using mealkit::physics::BodyDesc;
 using mealkit::physics::Motion;
+constexpr u32 kMaxVisitors = 64; // Pawn slots flow rows and zones can reach (Runner::setVisitors)
 namespace scene = mealkit::scene;
 
 // The scene's static collision (boxes, model hulls, terrain heightfield), spawn points, match area, goal, chaser spawns
@@ -74,12 +75,12 @@ void loadScene(World& world, const scene::Scene& scene, mealkit::asset::ModelCac
 
 void World::reset(u64 seed, u32 playerCount, const Tuning& tuningValue, const mealkit::sim::Table<BodyKind>& bodyKindTable,
                   const std::vector<u32>& playerBodies, const scene::Scene& scene, mealkit::asset::ModelCache& models,
-                  u32 tickRateValue, u32 physicsThreads) {
+                  u32 tickRateValue, const mealkit::systems::Composition& composition, const mealkit::sim::Table<FlowRow>& flowRows,
+                  u32 physicsThreads) {
     physics.init(4096, physicsThreads);
     tickRate = tickRateValue ? tickRateValue : 30u;
     tickDt = 1.0f / static_cast<f32>(tickRate);
     tuning = tuningValue;
-    rules = matchRules(tuning);
     bodyKinds = bodyKindTable;
     physics.setContactEvents(tuning.impactSpeed, tuning.impactsPerTick);
     physics.setGravity(tuning.gravity);
@@ -88,6 +89,10 @@ void World::reset(u64 seed, u32 playerCount, const Tuning& tuningValue, const me
     hasGoal = false;
     state = WorldState{};
     events.clear();
+    std::vector<std::string> problems;
+    systems.stepByGame({"matchflow"}); // updateMatch steps it where the match rule sits among the others
+    if (!systems.setup(composition, {"Pawn"}, state.parts, problems) || !systems.setFlow(flowRows, problems))
+        for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
 
     // Fixed body creation order: scene → Pawns (heroes in slot order, then chasers)
     loadScene(*this, scene, models);
@@ -105,6 +110,7 @@ void World::reset(u64 seed, u32 playerCount, const Tuning& tuningValue, const me
     state.controllers.endTick();
     respawnPawns(*this); // every controller starts with a 0 respawn wait: first Pawns
     state.pawns.endTick();
+    systems.sync(state.parts, "Pawn", state.pawns, state.tick);
     sensePawns(*this);
     startMatch(*this);
     events.clear(); // spawn events of Pawns created at start aren't sent
@@ -112,7 +118,6 @@ void World::reset(u64 seed, u32 playerCount, const Tuning& tuningValue, const me
 
 void World::setTuning(const Tuning& value) {
     tuning = value;
-    rules = matchRules(tuning);
     physics.setGravity(tuning.gravity);
 }
 
@@ -120,6 +125,7 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     MEALKIT_ZONE("World::step");
     for (u32 i = 0; i < state.playerCount; ++i) std::memcpy(&inputs[i], tickInputs.players[i].bytes, sizeof(GameInput));
     events.clear();
+    systems.clearEvents();
 
     applyCommands(*this, tickInputs);
     updateMatch(*this); // waiting → countdown → playing (goal check) → round end → results
@@ -132,8 +138,18 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     sensePawns(*this);
     catchHeroes(*this);
     reviveHeroes(*this);
+    u32 everyone[kMaxVisitors]; // every Pawn with where it stands: what flow rows mean by the target All
+    Vec3 positions[kMaxVisitors];
+    u32 visitors = 0;
+    for (auto [id, pawn] : state.pawns)
+        if (visitors < kMaxVisitors && id.slot < kMaxVisitors) everyone[visitors] = id.slot, positions[visitors++] = pawn.position;
+    systems.setVisitors("Pawn", everyone, positions, visitors);
+    const MatchPhase phase = matchFlow(state).phase;
+    systems.step(state.parts, state.tick); // module systems and flow rows, in the order of assets/game.compose
+    onPhaseChange(*this, phase);           // a flow row can end the round (matchflow.finishRound)
     state.controllers.endTick();
     state.pawns.endTick([this](Pawn& pawn) { mealkit::sim::destroyMover(physics, pawn.mover); });
+    systems.sync(state.parts, "Pawn", state.pawns, state.tick);
     ++state.tick;
 }
 

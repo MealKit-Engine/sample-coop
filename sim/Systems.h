@@ -20,9 +20,9 @@ void sensePawns(World& world);        // physics results → position, velocity,
 void setPresence(World& world, const mealkit::sim::Presence& presence); // connect/disconnect mid-match (engine command)
 
 // Match.cpp
-matchflow::MatchRules matchRules(const Tuning& tuning);
 void startMatch(World& world);
 void updateMatch(World& world); // phase changes (start of step) and the goal check
+void onPhaseChange(World& world, MatchPhase before); // what the game does when a round starts or ends
 bool matchPlaying(const World& world);
 
 // Commands.cpp
