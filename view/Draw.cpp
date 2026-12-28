@@ -118,6 +118,7 @@ void drawWorld(const World& world, const WorldState& previous, const WorldState&
         if (!before) yaw = 0.0f;
         if (b.velocity.x * b.velocity.x + b.velocity.z * b.velocity.z > pl.turnMinSpeed * pl.turnMinSpeed)
             yaw = std::atan2(b.velocity.x, b.velocity.z);
+        if (b.lunging) yaw = std::atan2(b.lungeDirection.x, b.lungeDirection.z); // it crouches first, standing still
         const Quat facing = quatFromAxisAngle({0, 1, 0}, yaw);
         const Color color = b.downed ? pl.downedColor : player != kNoPlayer ? look.playerColors[player % session::kMaxPlayers] : pl.aiColor;
         if (b.downed && b.revive > 0) { // revive bar above the downed hero, growing with the progress
@@ -149,6 +150,7 @@ void drawWorld(const World& world, const WorldState& previous, const WorldState&
             if (!before) anim.instance = {};
             anim.params.set("speed", std::sqrt(b.velocity.x * b.velocity.x + b.velocity.z * b.velocity.z));
             anim.params.set("grounded", b.mover.grounded != 0);
+            anim.params.set("lunging", b.lunging);
             const size_t firstEvent = events.size();
             asset::updateAnim(view.animStates, set, figure->clips, anim.instance, anim.params, dt, &events);
             for (size_t i = firstEvent; i < events.size(); ++i) view.animEvents.push_back({std::move(events[i]), pos});

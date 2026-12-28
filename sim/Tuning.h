@@ -33,16 +33,19 @@ MEALKIT_STRUCT(Tuning) {
     MEALKIT_FIELD(mealkit::Ticks, catchRest, mealkit::Ticks::seconds(4.0f), "잡은 뒤 추격자가 쉬는 시간 (초)");
     MEALKIT_FIELD(mealkit::f32, reviveRadius, 2.5f, "부활시키는 거리 (m)");
     MEALKIT_FIELD(mealkit::Ticks, reviveTime, mealkit::Ticks::seconds(1.5f), "부활에 걸리는 시간 (초)");
-    // Chasers (AI on the nav grid)
+    // Chasers (AI on the navigation mesh, or a grid in scenes without one)
     MEALKIT_FIELD(mealkit::sim::MoveTuning, chaserMove, {}, "추격자 이동");
     MEALKIT_FIELD(mealkit::f32, chaserSpeedScale, 0.72f, "추격자 이동 속도 비율");
     MEALKIT_FIELD(mealkit::f32, chaserHalfHeight, 0.8f, "추격자 반 높이 (m)");
     MEALKIT_FIELD(mealkit::f32, chaserRadius, 0.5f, "추격자 반지름 (m)");
     MEALKIT_FIELD(mealkit::f32, chaserMass, 120.0f, "추격자 질량 (kg)");
+    // Lunge: how far and how fast is the clip's (tables/motion.table)
+    MEALKIT_FIELD(mealkit::f32, lungeRange, 4.0f, "추격자가 덮치기 시작하는 거리 (m, 0: 덮치지 않음)");
+    MEALKIT_FIELD(mealkit::Ticks, lungeCooldown, mealkit::Ticks::seconds(5.0f), "덮치기 재사용 대기 (초)");
     MEALKIT_FIELD(mealkit::f32, sightRadius, 22.0f, "추격자가 영웅을 알아채는 거리 (m)");
     MEALKIT_FIELD(mealkit::Ticks, aiThink, mealkit::Ticks::seconds(0.75f), "추격자 판단 간격 (초)");
     MEALKIT_FIELD(mealkit::f32, wanderRadius, 8.0f, "대상이 없을 때 돌아다니는 거리 (m)");
-    MEALKIT_FIELD(mealkit::sim::NavBakeSettings, nav, {}, "길찾기 그리드");
+    MEALKIT_FIELD(mealkit::sim::NavBakeSettings, nav, {}, "길찾기 그리드 (내비게이션 메시가 없는 씬)");
     MEALKIT_FIELD(mealkit::u32, aiPathsPerTick, 2, "틱당 길찾기 수 (컨트롤러 순서)");
     MEALKIT_FIELD(mealkit::u32, aiPathExpand, 4096, "길찾기 한 번에 살펴보는 최대 칸 수");
     MEALKIT_FIELD(bool, navDebug, false, "길찾기 경로 그리기 (디버그)");

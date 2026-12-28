@@ -1,0 +1,10 @@
+# MealKit table (RootMotionRow): clips that move characters in the simulation. Edit it in the editor's [Tables] panel or import a CSV there.
+@format table 1
+
+row chaser.lunge
+model models/characters/rig_figure.glb
+clip lunge
+joint hips
+speed 1
+scale 1
+vertical false

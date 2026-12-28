@@ -2,6 +2,7 @@
 
 #include "sim/Systems.h"
 
+#include "mealkit/asset/SceneNavMesh.h"
 #include "mealkit/core/Hash.h"
 #include "mealkit/core/Log.h"
 #include "mealkit/core/Profile.h"
@@ -96,7 +97,9 @@ void World::reset(u64 seed, u32 playerCount, const Tuning& tuningValue, const me
 
     // Fixed body creation order: scene → Pawns (heroes in slot order, then chasers)
     loadScene(*this, scene, models);
-    nav = mealkit::sim::bakeNavGrid(physics, arenaMin, arenaMax, tuning.nav); // only static scene bodies exist now
+    nav = {}; // only static scene bodies exist now
+    if (!mealkit::asset::loadSceneNavMesh(scene, physics, navMesh)) nav = mealkit::sim::bakeNavGrid(physics, arenaMin, arenaMax, tuning.nav);
+    motions.load(models);
     state.playerCount = playerCount;
     for (u32 i = 0; i < playerCount; ++i)
         state.slots[i].body = i < playerBodies.size() && playerBodies[i] < bodyKinds.size() ? playerBodies[i] : 0u;

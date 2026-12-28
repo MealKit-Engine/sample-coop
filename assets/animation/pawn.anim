@@ -3,6 +3,7 @@
 
 state idle
   clip idle
+  -> lunge if lunging
   -> move if speed > 0.6
   -> wave on push
 
@@ -13,6 +14,7 @@ state move
   blendIn 0.2
   event 0.25 Footstep
   event 0.75 Footstep
+  -> lunge if lunging
   -> idle if speed < 0.4
   -> wave on push
 
@@ -21,3 +23,11 @@ state wave
   loop false
   blendIn 0.1
   -> idle if end
+
+# The simulation moves the chaser by this clip (assets/tables/motion.table), so the pose stays where it is
+state lunge
+  clip lunge
+  loop false
+  rootMotion hips sim
+  blendIn 0.05
+  -> idle if !lunging

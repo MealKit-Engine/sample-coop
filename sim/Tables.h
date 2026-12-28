@@ -1,5 +1,6 @@
 #pragma once
 
+#include "mealkit/asset/RootMotion.h"
 #include "mealkit/core/Composition.h"
 #include "mealkit/core/Reflect.h"
 #include "mealkit/sim/Movement.h"
@@ -15,6 +16,10 @@ MEALKIT_STRUCT(BodyKind) {
     MEALKIT_FIELD(mealkit::sim::MoveMode, movement, mealkit::sim::MoveMode::Ragdoll, "이동 방식");
 };
 MEALKIT_TABLE(BodyKind, "tables/bodies.table", 0);
+
+// Clips that move characters in the simulation (asset/RootMotion.h): the chasers' lunge
+using mealkit::asset::RootMotionRow;
+MEALKIT_TABLE(RootMotionRow, "tables/motion.table", 0);
 
 // Flow rows: one event of a composed system -> one action (engine docs/MODULES.md "Flow rows"). None yet: kits and designers add them
 using mealkit::systems::FlowRow;
