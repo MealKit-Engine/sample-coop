@@ -84,3 +84,7 @@ reaction Footstep
 
 reaction CutsceneStart
   sound spawn
+
+reaction Lunge
+  sound jump
+  effect dust

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mealkit/asset/ModelCache.h"
+#include "mealkit/asset/RootMotion.h"
 #include "mealkit/core/Composition.h"
 #include "mealkit/core/Math.h"
 #include "mealkit/core/Random.h"
@@ -10,6 +11,7 @@
 #include "matchflow/sim/MatchFlowSystem.h" // source module modules/matchflow
 #include "mealkit/sim/Movement.h"
 #include "mealkit/sim/NavGrid.h"
+#include "mealkit/sim/NavMesh.h"
 #include "mealkit/sim/Pool.h"
 #include "mealkit/sim/TickEvents.h"
 #include "mealkit/sim/TickTimer.h"
@@ -65,6 +67,10 @@ MEALKIT_STRUCT(Pawn) {
     MEALKIT_FIELD(bool, downed, false, "쓰러짐");               // heroes: caught, waiting for a teammate
     MEALKIT_FIELD(u32, revive, 0, "부활 진행 (틱)");            // heroes: ticks a teammate has stood next to them
     MEALKIT_FIELD(TickTimer, stunned, {}, "기절");              // chasers: shoved or just caught someone
+    MEALKIT_FIELD(TickTimer, lunge, {}, "덮치기 재사용");       // chasers
+    MEALKIT_FIELD(bool, lunging, false, "덮치는 중");           // chasers: moved by the lunge clip (tables/motion.table)
+    MEALKIT_FIELD(u32, lungeTick, 0, "덮치기 진행 (틱)");
+    MEALKIT_FIELD(Vec3, lungeDirection, {}, "덮치는 방향");
 };
 
 MEALKIT_STRUCT(Controller) {
@@ -91,7 +97,7 @@ MEALKIT_STRUCT(PlayerSlot) {
 
 // Simulation → view notifications. sim/ only writes them. Kind names are reactions in assets/game.feedback.
 MEALKIT_ENUM(EventKind, u8, Push, Spawn, Fall, Jump, Impact, Caught, Revive, Stunned, Countdown, MatchStart, MatchEnd,
-             RoundEnd);
+             RoundEnd, Lunge);
 inline constexpr u8 kNoPlayer = 0xFF;
 
 MEALKIT_STRUCT(GameEvent) {
@@ -156,8 +162,13 @@ struct World {
     // Runs the module systems of state.parts as assets/game.compose says (set up at reset, the same on every peer, not state)
     mealkit::systems::Runner systems;
     mealkit::sim::Table<BodyKind> bodyKinds;
-    mealkit::sim::NavGrid nav;         // baked from the static scene (terrain, rocks) at reset, same on every peer
-    mealkit::sim::NavSearch navSearch; // A* scratch memory (not state)
+    // Where chasers can walk: the mesh baked in the editor (assets/navmesh/<scene>.navmesh), or without one a grid made at reset from the
+    // static scene. Both are the same on every peer
+    mealkit::sim::NavMesh navMesh;
+    mealkit::sim::NavGrid nav;
+    mealkit::sim::NavMeshSearch navMeshSearch; // A* scratch memory (not state)
+    mealkit::sim::NavSearch navSearch;
+    mealkit::asset::RootMotions motions; // clips that move characters (tables/motion.table)
 
     WorldState state;
     GameInput inputs[mealkit::session::kMaxPlayers] = {};

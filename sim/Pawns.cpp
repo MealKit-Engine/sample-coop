@@ -1,4 +1,4 @@
-// Heroes and chasers: possession, movement, shoves, catching, reviving, falling off, chaser AI on the nav grid.
+// Heroes and chasers: possession, movement, shoves, catching, reviving, falling off, chaser AI on the navigation mesh.
 #include "sim/Systems.h"
 
 #include "sim/Loadout.h"
@@ -47,7 +47,41 @@ Id<Pawn> nearestPrey(const World& world, const Vec3& from) {
     return best;
 }
 
-// Chaser AI: every aiThink ticks picks the nearest hero in sight (or a wander point) and searches a nav grid path to it.
+// Path over the scene's navigation mesh, or over the grid when it has none
+u32 findChaserPath(World& world, const Vec3& from, const Vec3& to, Vec3* out) {
+    u32 count = 0;
+    if (!world.navMesh.empty()) mealkit::sim::findNavPath(world.navMesh, world.navMeshSearch, from, to, out, kAiPathPoints, count, world.tuning.aiPathExpand);
+    else mealkit::sim::findPath(world.nav, world.navSearch, from, to, out, kAiPathPoints, count, world.tuning.aiPathExpand);
+    return count;
+}
+
+// Lunge: a chaser near a hero who is up leaps at them. The clip moves it (root motion), so it can't turn on the way and a hero can step aside.
+// True while it lunges, with the intent of this tick
+bool lunge(World& world, const Controller& c, Pawn& pawn, MoveIntent& move) {
+    const Tuning& t = world.tuning;
+    const u32 tick = world.state.tick;
+    const mealkit::asset::RootMotion* motion = world.motions.find("chaser.lunge");
+    if (!motion || motion->ticks() == 0 || !pawn.stunned.ready(tick)) return pawn.lunging = false;
+    if (!pawn.lunging) {
+        const Pawn* prey = world.state.pawns.get(c.prey);
+        if (!prey || prey->downed || !pawn.lunge.ready(tick) || pawn.mover.grounded == 0) return false;
+        const Vec3 to{prey->position.x - pawn.position.x, 0.0f, prey->position.z - pawn.position.z};
+        const f32 d2 = mealkit::lengthSq(to);
+        if (d2 > t.lungeRange * t.lungeRange || d2 < t.catchRadius * t.catchRadius) return false;
+        pawn.lunging = true;
+        pawn.lungeTick = 0;
+        pawn.lungeDirection = to / std::sqrt(d2);
+        pawn.lunge.start(tick, t.lungeCooldown.value);
+        world.events.push(makeEvent(EventKind::Lunge, kNoPlayer, pawn.position, 0.0f));
+    }
+    move = {};
+    move.driven = true;
+    move.drive = motion->velocity(pawn.lungeTick, pawn.lungeDirection);
+    if (++pawn.lungeTick >= motion->ticks()) pawn.lunging = false;
+    return true;
+}
+
+// Chaser AI: every aiThink ticks picks the nearest hero in sight (or a wander point) and searches a path to it.
 // Paths are searched in controller order, at most aiPathsPerTick per tick.
 MoveIntent thinkChaser(World& world, Controller& c, const Pawn& pawn, u32& pathBudget) {
     const Tuning& t = world.tuning;
@@ -69,13 +103,11 @@ MoveIntent thinkChaser(World& world, Controller& c, const Pawn& pawn, u32& pathB
         }
         c.aiRepath = world.state.pawns.alive(c.prey);
     }
-    if (c.aiRepath && pathBudget > 0 && !world.nav.empty()) {
+    if (c.aiRepath && pathBudget > 0) {
         --pathBudget;
         c.aiRepath = false;
         const Pawn* prey = world.state.pawns.get(c.prey);
-        u32 count = 0;
-        if (prey) mealkit::sim::findPath(world.nav, world.navSearch, feet, feetOf(*prey), c.aiPath.data(), kAiPathPoints, count, t.aiPathExpand);
-        c.aiPathCount = count;
+        c.aiPathCount = prey ? findChaserPath(world, feet, feetOf(*prey), c.aiPath.data()) : 0;
         c.aiPathNext = 0;
     }
     // Close to the prey: straight at it. Else the next waypoint (reached within half a meter)
@@ -265,7 +297,9 @@ void controlPawns(World& world) {
                 shove(world, *p, player);
             }
         } else if (c.kind == ControllerKind::Chaser) {
-            const MoveIntent move = playing ? thinkChaser(world, c, *p, pathBudget) : MoveIntent{};
+            MoveIntent move;
+            if (!playing) p->lunging = false;
+            else if (!lunge(world, c, *p, move)) move = thinkChaser(world, c, *p, pathBudget);
             mealkit::sim::move(world.physics, p->mover, move, t.chaserMove, 1.0f, t.gravity, world.tickDt);
         }
     }
