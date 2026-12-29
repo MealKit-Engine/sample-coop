@@ -90,7 +90,7 @@ if (m_flow.takeSaveChanged()) mealkit::game::writeSave(m_save, ctx.userFolder, "
 Needs engine 0.9.75 (`game::Moderation`); with an older one everything is shown as written and the buttons only let the host remove someone.
 
 - **Players** in the lobby and the pause menu opens the players screen (`players.ui`): block or unblock, report with a reason, and for the host remove. A blocked player's chat is hidden; for voice chat call `m_voice.setBlockedPlayers(ctx.moderation.blockedMask(ctx.session))` each frame.
-- Bad words in chat and names are shown as `***`. The module has a short start in `assets/strings/en.words` and `ko.words`; put your game's own list in your `assets/strings/<lang>.words`. Players switch it off in the settings (`gameplay.chatFilter`).
+- Bad words in chat and names are shown as `***`. The module has a short start in `assets/strings/words/en.txt` and `ko.txt`; put your game's own list in your `assets/strings/words/<lang>.txt`. Players switch it off in the settings (`gameplay.chatFilter`).
 - For names your game draws itself (name tags, score lists), use `Flow::playerName(ctx, slot)`: the same name with bad words hidden.
 - A lobby or pause screen you copied has no Players button yet: give a button the action `players.open`.
 
