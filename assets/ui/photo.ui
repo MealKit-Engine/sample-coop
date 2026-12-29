@@ -1,0 +1,114 @@
+# MealKit UI (hand-written): photo mode. The engine opens it (mealkit.project photoMode, mealkit/game/PhotoMode.h), fills PhotoVm and draws no
+# other screen meanwhile. It is never on a picture.
+@format ui 1
+board photo 1920 1080
+  frame values
+    pos 32 32
+    size 420 hug
+    layout column
+    padding 16 20
+    gap 6
+    fill $panel
+    stroke 1 $panelStroke
+    radius $radius
+    text title
+      key photo.title
+      fontSize 26
+      color $accent
+    end
+    text zoom
+      key photo.zoom
+      fontSize 20
+      color $text
+    end
+    text roll
+      key photo.roll
+      fontSize 20
+      color $text
+    end
+    text blurOn
+      key photo.blurOn
+      visible blur
+      fontSize 20
+      color $text
+    end
+    text blurOff
+      key photo.blurOff
+      visible !blur
+      fontSize 20
+      color $text
+    end
+    text exposure
+      key photo.exposure
+      fontSize 20
+      color $text
+    end
+    text limit
+      key photo.limit
+      visible atLimit
+      fontSize 20
+      color #FF8A80
+    end
+  end
+  frame help
+    pos 360 940
+    size 1200 hug
+    constraints center bottom
+    layout column
+    align center
+    gap 8
+    padding 14 20
+    fill $panel
+    radius $radius
+    text move
+      key photo.help
+      fontSize 20
+      color $textDim
+    end
+    text step
+      key photo.step
+      visible frozen
+      fontSize 20
+      color $textDim
+    end
+    text shoot
+      key photo.shoot
+      fontSize 24
+      color $text
+    end
+  end
+  frame result
+    pos 660 32
+    size 600 hug
+    constraints center top
+    layout column
+    align center
+    text saving
+      key photo.saving
+      visible saving
+      padding 8 16
+      fill $panel
+      radius 8
+      fontSize 24
+      color $text
+    end
+    text saved
+      key photo.saved
+      visible saved
+      padding 8 16
+      fill $panel
+      radius 8
+      fontSize 24
+      color $accent
+    end
+    text failed
+      key photo.failed
+      visible failed
+      padding 8 16
+      fill $panel
+      radius 8
+      fontSize 24
+      color #FF8A80
+    end
+  end
+end

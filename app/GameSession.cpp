@@ -89,6 +89,7 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     m_effects = {};
     m_view.anims.clear();
     m_view.animTime = -1.0;
+    m_view.deforms.clear();
     m_view.animStates.load(); // assets/animation/<set>.anim (character animation states)
     m_hudVm = {};
     // Match sounds (assets/sounds.events "bank match") are in memory from here on; the loading screen hides the wait
@@ -282,7 +283,8 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
         applyEnvironment(m_scene.environment, ctx.models, frame);
         applyProbes(m_scene, ctx.models, m_probes, frame);
         applyLights(m_scene, m_view, m_viewTime, m_lights, frame);
-        drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, out);
+        m_view.deforms.begin(m_viewTime, asset::windVelocity(frame.windDirection, frame.windStrength));
+        drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, m_view.deforms, out);
         return;
     }
     // When hitstop starts, hold the image of that moment, and return to the current state when it ends
@@ -320,7 +322,8 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
     applyProbes(m_scene, ctx.models, m_probes, frame);
     applyLights(m_scene, m_view, m_viewTime, m_lights, frame);
 
-    drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, out);
+    m_view.deforms.begin(m_viewTime, asset::windVelocity(frame.windDirection, frame.windStrength));
+    drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, m_view.deforms, out);
     m_view.animEvents.clear();
     drawGoal(sim().world(), look, m_pulse, ctx.models.boxMesh(), out);
     drawWorld(sim().world(), previous, current, alpha, localPlayer, now, m_viewTime, look, ctx.models, m_view, out, m_prediction.offset);

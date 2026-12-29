@@ -4,6 +4,8 @@ name coop
 scene scenes/hills.scene
 game.defaultPort 27016
 game.defaultMaxPlayers 4
-packInclude models/characters/rig_figure.glb
+packInclude models/characters/rig_figure.glb models/characters/hero.glb
 navmesh.agentHeight 1.6
 navmesh.agentRadius 0.5
+photoMode true
+photoModeDistance 12

@@ -63,6 +63,7 @@ MEALKIT_STRUCT(PawnLook) {
     MEALKIT_FIELD(f32, hitFlashSeconds, 0.2f, "기절했을 때 번쩍임이 사라지는 시간 (초)");
     // Skinned model (if empty, box body + face). Feet are at the origin, drawn footOffset below the body center
     MEALKIT_FIELD(std::string, model, "models/characters/rig_figure.glb", "캐릭터 모델 (스킨, 비면 상자)");
+    MEALKIT_FIELD(std::string, playerModel, "models/characters/hero.glb", "플레이어 모델 (래그돌 부위마다 관절 하나, 얼굴 셰이프 키, 천 망토. 비면 상자)");
     MEALKIT_FIELD(f32, footOffset, 0.9f, "몸 중심에서 발까지 (m)");
     MEALKIT_FIELD(std::string, animSet, "pawn", "애니메이션 상태 세트 (assets/animation/<set>.anim)");
 };
