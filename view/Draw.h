@@ -4,6 +4,7 @@
 #include "view/ViewTuning.h"
 
 #include "mealkit/asset/AnimStates.h"
+#include "mealkit/asset/Deform.h"
 #include "mealkit/render/ModelDraw.h" // asset::ModelCache + its drawing
 #include "mealkit/render/DrawList.h"
 #include "mealkit/render/Renderer.h"
@@ -13,6 +14,8 @@
 
 // Scene drawing. Simulation state is only read.
 namespace coop {
+
+inline constexpr mealkit::u64 kPawnDeform = 1ull << 32;
 
 // State that exists only in the view (kept between frames)
 struct WorldView {
@@ -31,6 +34,7 @@ struct WorldView {
     std::vector<Anim> anims;
     std::vector<mealkit::u8> strideHalf; // per Pawn slot: which half of its gait an active ragdoll is in (footsteps)
     mealkit::asset::AnimStates animStates; // loaded by GameSession, reloaded when the file changes
+    mealkit::asset::DeformStates deforms;  // capes and faces (scene objects by id, Pawns by kPawnDeform | slot)
     mealkit::f64 animTime = -1.0;          // view time of the last animation update (negative = none yet)
     struct AnimEvent {
         std::string row; // feedback table row
@@ -52,7 +56,7 @@ void applyProbes(const mealkit::scene::Scene& scene, mealkit::asset::ModelCache&
                  std::vector<mealkit::render::ReflectionProbe>& probes, mealkit::render::FrameParams& frame);
 // Static scene objects (spawn points and areas aren't drawn)
 void drawScene(const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& models, const Vec3& eye, mealkit::f64 viewTime,
-               mealkit::render::DrawList& out);
+               mealkit::asset::DeformStates& deforms, mealkit::render::DrawList& out);
 // The goal: a tall beam at the GoalArea center (the area itself isn't drawn in the game)
 void drawGoal(const World& world, const ViewTuning& look, f32 pulse, mealkit::render::MeshId box, mealkit::render::DrawList& out);
 // Draws Pawns interpolated by alpha between the previous and current tick (downed heroes grey with a revive bar).

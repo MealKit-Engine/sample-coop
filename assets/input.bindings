@@ -56,6 +56,76 @@ action voice_talk
   label Push to talk
   keys V
 
+action photo.toggle
+  label Photo mode
+  keys P
+  pad Back
+
+action photo.move Axis2
+  label Photo: move
+  keys W S A D Up Down Left Right
+  pad LeftStick
+
+action photo.height Axis
+  label Photo: down and up
+  keys Q E
+  pad RightTrigger -LeftTrigger
+
+action photo.fast
+  label Photo: move fast
+  keys Shift
+  pad LeftThumb
+
+action photo.look Delta2
+  label Photo: look (mouse)
+  mouse Move
+
+action photo.turn Delta2
+  label Photo: look (stick)
+  pad RightStick
+  rate 500
+
+action photo.zoom Delta
+  label Photo: zoom
+  mouse Wheel
+  pad DPadUp -DPadDown
+  rate 6
+
+action photo.roll Axis
+  label Photo: tilt
+  keys Z C
+  pad RightShoulder -LeftShoulder
+
+action photo.blur
+  label Photo: depth of field
+  keys B
+  pad X
+
+action photo.focus Axis
+  label Photo: focus nearer and farther
+  keys R F
+  pad DPadRight -DPadLeft
+
+action photo.exposure Axis
+  label Photo: darker and brighter
+  keys 1 2
+
+action photo.step
+  label Photo: one moment on
+  keys N
+  pad RightThumb
+
+action photo.hide
+  label Photo: hide the panel
+  keys H
+  pad Y
+
+action photo.shoot
+  label Photo: take the picture
+  keys Space
+  mouse Left
+  pad A
+
 action ui.up
   label Menu up
   keys Up
