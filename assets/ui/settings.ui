@@ -23,6 +23,7 @@ board settings 1920 1080
     radius 16
     shadow 0 12 40 0 #000000AA
     text title
+      role heading
       key settings.title
       fontSize 40
       color $text
@@ -89,6 +90,7 @@ board settings 1920 1080
             fill #FFFFFF26
             visible isToggle
             toggle on settings.changed
+            label {label}
             on checked fill $accent
             on hover stroke 2 #FFFFFF40
             frame knobOff
@@ -113,6 +115,8 @@ board settings 1920 1080
             clip
             visible isSlider
             slider value01 0 1 0.01 settings.changed
+            label {label}
+            value {value}
             on hover stroke 2 #FFFFFF40
             frame sliderFill
               size fill fill
@@ -143,6 +147,9 @@ board settings 1920 1080
               radius 8
               fill $button
               button settings.prev
+              label {label}
+              value {value}
+              hint settings.prev
               on hover fill $buttonHover
               text arrow
                 content <
@@ -167,6 +174,9 @@ board settings 1920 1080
               radius 8
               fill $button
               button settings.next
+              label {label}
+              value {value}
+              hint settings.next
               on hover fill $buttonHover
               text arrow
                 content >
@@ -184,6 +194,8 @@ board settings 1920 1080
             fill $button
             visible isKey
             button settings.rebind
+            label {label}
+            value {value}
             on hover fill $buttonHover
             text keyValue
               content {value}
@@ -247,6 +259,8 @@ board settings 1920 1080
     visible confirm
     text confirmText
       size 620 hug
+      live now
+      label settings.confirmSay
       content {confirmText}
       fontSize 26
       color $text

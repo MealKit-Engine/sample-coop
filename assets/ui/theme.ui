@@ -11,3 +11,13 @@ color button #2A3242E6
 color buttonHover #3A4560F0
 color buttonPressed #1A2030F0
 number radius 12
+# Player setting "High contrast" (settings.gameplay.highContrast): solid panels, white text, clear edges
+variant contrast color panel #000000
+variant contrast color panelStroke #FFFFFF
+variant contrast color text #FFFFFF
+variant contrast color textDim #FFFFFF
+variant contrast color accent #FFD800
+variant contrast color focus #00E5FF
+variant contrast color button #1A1A1A
+variant contrast color buttonHover #333366
+variant contrast color buttonPressed #000000
