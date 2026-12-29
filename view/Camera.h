@@ -23,6 +23,8 @@ struct GameCamera {
     // Every frame: actions orbit (rotate with look while held), turn (rotate immediately, pad), zoom (zoom amount)
     // How far they turn and zoom is `use camrig` in assets/game.compose
     void control(mealkit::Window& window, const mealkit::input::Actions& actions, const mealkit::systems::Runner& systems);
+    // Another player on this PC (split screen): only with their gamepad, the window's cursor is the first player's
+    void controlPad(const mealkit::input::Actions& actions, const mealkit::systems::Runner& systems);
     void release(mealkit::Window& window); // menus open: no turning
     // Moves the brain. target = my Pawn (nullptr while waiting to respawn), world for spring arm wall rays
     void update(const World& world, const Pawn* me, const mealkit::Vec3* target, mealkit::f32 dt, mealkit::f32 fov,
@@ -31,6 +33,10 @@ struct GameCamera {
         brain.apply(viewport, tuning.nearPlane, tuning.farPlane, frame);
     }
     mealkit::Vec3 forward() const { return brain.flatForward(); } // horizontal forward (move input → world direction)
+
+private:
+    mealkit::Vec2 m_padLook; // controlPad since the last update
+    mealkit::f32 m_padZoom = 0.0f;
 };
 
 } // namespace coop

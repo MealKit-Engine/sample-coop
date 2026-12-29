@@ -10,6 +10,7 @@
 #include "mealkit/render/Renderer.h"
 #include "mealkit/scene/Scene.h"
 
+#include <array>
 #include <vector>
 
 // Scene drawing. Simulation state is only read.
@@ -43,6 +44,8 @@ struct WorldView {
     std::vector<AnimEvent> animEvents; // fired by drawWorld this frame; GameSession plays them through ctx.feedback
 };
 
+using PlayerOffsets = std::array<Vec3, mealkit::session::kMaxPlayers>;
+
 // Tick events → view state: stunned chasers flash, the shover waves (viewTime: the view clock that stops during hitstop)
 void onWorldEvent(const GameEvent& e, const WorldState& state, mealkit::f64 viewTime, WorldView& view);
 
@@ -60,9 +63,10 @@ void drawScene(const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& m
 // The goal: a tall beam at the GoalArea center (the area itself isn't drawn in the game)
 void drawGoal(const World& world, const ViewTuning& look, f32 pulse, mealkit::render::MeshId box, mealkit::render::DrawList& out);
 // Draws Pawns interpolated by alpha between the previous and current tick (downed heroes grey with a revive bar).
-// localOffset: only my character is drawn moved further (prediction)
+// offsets: per player index, how much further than the state a character is drawn (prediction, only those of players on this PC move)
+// localPlayer: whose view it is (the marker above them)
 void drawWorld(const World& world, const WorldState& previous, const WorldState& current, f32 alpha, u8 localPlayer, mealkit::f64 now,
                mealkit::f64 viewTime, const ViewTuning& look, mealkit::asset::ModelCache& models, WorldView& view, mealkit::render::DrawList& out,
-               const Vec3& localOffset = {});
+               const PlayerOffsets& offsets = {});
 
 } // namespace coop

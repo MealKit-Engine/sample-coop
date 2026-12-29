@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.3.3; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.4.0; change it in that repo (tools\module.ps1 update), not here.
 #include "screens/app/Flow.h"
 
 #include "mealkit/core/Version.h"
@@ -27,6 +27,29 @@ constexpr i32 kPauseLayer = 20;
 std::string screenFile(const char* name) {
     const std::string own = std::string("ui/") + name + ".ui";
     return findAssetFile(own).empty() ? "modules/screens/" + own : own;
+}
+
+// Several players on this PC, in engines that have them (templates: an older engine's classes lack the members)
+template <class Session>
+bool onThisPc(const Session& session, u32 player) {
+    if constexpr (requires { session.isLocalPlayer(player); }) return session.isLocalPlayer(player);
+    else return player == session.localPlayer();
+}
+template <class Match>
+u32 localPlayers(const Match& match) {
+    if constexpr (requires { match.localPlayers(); }) return match.localPlayers();
+    else return 1;
+}
+template <class Match>
+void setLocalPlayers(Match& match, u32 count) {
+    if constexpr (requires { match.setLocalPlayers(count); }) match.setLocalPlayers(count);
+}
+template <class Context>
+bool anyonePressed(const Context& ctx, const char* action) {
+    bool pressed = ctx.actions.pressed(action);
+    if constexpr (requires { ctx.actionsOf(1u); })
+        for (u32 i = 1; i < ctx.session.localPlayerCount(); ++i) pressed = pressed || ctx.actionsOf(i).pressed(action);
+    return pressed;
 }
 
 } // namespace
@@ -76,6 +99,7 @@ void Flow::show(game::GameContext& ctx, Screen screen) {
     case Screen::Lobby:
         m_lobby.ready = ctx.session.localReady();
         m_lobby.chatDraft.clear();
+        m_lobby.localPlayers = localPlayers(ctx.match) - 1;
         m_ids.lobby = ctx.ui.open(screenFile("lobby"), kMenuLayer);
         ctx.ui.bind(m_ids.lobby, m_lobby);
         break;
@@ -265,6 +289,14 @@ void Flow::updateLobby(game::GameContext& ctx, const FlowGame& game, FlowSave sa
     }
     m_lobby.choice = m_choice;
 
+    // Players on this PC: the room may be full, so the screen shows what it came to
+    const u32 most = std::min<u32>(game.localPlayers, 4);
+    m_lobby.hasLocalPlayers = most > 1 && !m_lobby.connecting;
+    if (!m_lobby.connecting && m_lobby.localPlayers + 1 != localPlayers(ctx.match) && m_lobby.localPlayers < std::max(most, 1u))
+        setLocalPlayers(ctx.match, m_lobby.localPlayers + 1);
+    m_lobby.localPlayers = localPlayers(ctx.match) - 1;
+    m_lobby.needPads = m_lobby.localPlayers > 0;
+
     const std::vector<session::LobbyMember>& members = session.lobbyMembers();
     m_lobby.playersCount = std::min<u32>(static_cast<u32>(members.size()), session::kMaxPlayers);
     bool allReady = true;
@@ -274,7 +306,7 @@ void Flow::updateLobby(game::GameContext& ctx, const FlowGame& game, FlowSave sa
         row.name = m.name;
         row.ready = m.ready;
         row.host = m.host;
-        row.you = m.player == session.localPlayer();
+        row.you = onThisPc(session, m.player);
         row.color = game.playerColors.empty() ? Color{} : game.playerColors[i % game.playerColors.size()];
         row.choice.clear();
         if (choices > 0 && game.memberChoice) row.choice = ctx.strings.get(game.choices[std::min(game.memberChoice(m), choices - 1)]);
@@ -336,7 +368,7 @@ void Flow::fillResults(game::GameContext& ctx, const FlowGame& game) {
         row.rank = i > 0 && game.score[slot] == game.score[order[i - 1]] ? m_results.rows[i - 1].rank : i + 1;
         row.name = playerName(ctx.session, slot);
         row.score = game.score[slot];
-        row.you = slot == ctx.session.localPlayer();
+        row.you = onThisPc(ctx.session, slot);
         row.winner = row.rank == 1;
         row.color = game.playerColors.empty() ? Color{} : game.playerColors[slot % game.playerColors.size()];
     }
@@ -362,7 +394,7 @@ void Flow::updateMatch(game::GameContext& ctx, const FlowGame& game, FlowChat ch
 
     // Pause: Esc (menu.pause). When open, the screen's back (ui.back) closes it
     const bool pauseWasOpen = m_paused;
-    if (!pauseWasOpen && !m_ids.results && !m_chatOpen && !ctx.settings.isOpen() && ctx.actions.pressed("menu.pause")) {
+    if (!pauseWasOpen && !m_ids.results && !m_chatOpen && !ctx.settings.isOpen() && anyonePressed(ctx, "menu.pause")) {
         m_paused = true;
         m_pause.offline = session.isOffline();
         m_pause.isHost = session.isHost() && !session.isOffline();

@@ -1,5 +1,5 @@
 # MealKit UI (hand-written): lobby before a match (solo, hosted room, joined room, Steam lobby). View model: LobbyVm
-# (modules/screens/app/Screens.h). Inputs: ready (toggle), choice (select, shown when hasChoice), chatDraft (text input, chat.send).
+# (modules/screens/app/Screens.h). Inputs: ready (toggle), choice (select, shown when hasChoice), localPlayers (select, shown when hasLocalPlayers), chatDraft (text input, chat.send).
 # Actions: lobby.start (host), lobby.leave, lobby.invite (Steam), chat.send. Text: modules/screens/strings (a project line with the same key wins).
 @format ui 1
 board lobby 1920 1080
@@ -165,6 +165,54 @@ board lobby 1920 1080
             fontSize 24
             color $text
           end
+        end
+      end
+      frame here
+        size fill hug
+        layout row
+        align center
+        gap 12
+        visible hasLocalPlayers
+        text hereLabel
+          key lobby.localPlayers
+          fontSize 22
+          color $textDim
+        end
+        frame localPlayers
+          size 260 52
+          layout row
+          justify center
+          align center
+          gap 12
+          fill $button
+          stroke 1 $panelStroke
+          radius 10
+          select localPlayers lobby.local1,lobby.local2,lobby.local3,lobby.local4
+          on hover fill $buttonHover
+          text arrowLeft
+            content <
+            fontSize 22
+            color $textDim
+          end
+          text value
+            size 150 hug
+            content {option}
+            fontSize 24
+            color $text
+            textAlign center
+          end
+          text arrowRight
+            content >
+            fontSize 22
+            color $textDim
+          end
+        end
+        text pads
+          size fill hug
+          key lobby.needPads
+          visible needPads
+          fontSize 20
+          color $textDim
         end
       end
       text status
