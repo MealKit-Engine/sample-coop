@@ -1,0 +1,199 @@
+# MealKit UI (hand-written): co-op HUD of one player when several share the window (split screen). View model: HudVm (samples/coop/view/Hud.h).
+# A smaller board than hud.ui: every view has half the window's width, and its texts have to stay readable.
+@format ui 1
+board hud_split 960 540
+  frame me
+    pos 16 16
+    size hug hug
+    layout row
+    align center
+    gap 8
+    padding 6 12
+    fill $panel
+    radius $radius
+    frame swatch
+      size 14 14
+      radius 7
+      colorField playerColor
+    end
+    text name
+      content {playerName}
+      fontSize 20
+      color $text
+    end
+  end
+  frame timePanel
+    pos 390 12
+    size 180 hug
+    constraints center top
+    layout row
+    justify center
+    padding 4 12
+    fill $panel
+    radius $radius
+    text time
+      content {time:time}
+      fontSize 28
+      color $text
+    end
+  end
+  text waiting
+    pos 180 64
+    size 600 hug
+    constraints center top
+    visible waiting
+    content {waiting}
+    fontSize 22
+    color #FF8A80
+    textAlign center
+  end
+  frame pushPanel
+    pos 340 484
+    size 280 hug
+    constraints center bottom
+    layout column
+    align center
+    gap 4
+    padding 6 14 10 14
+    fill $panel
+    radius $radius
+    text pushLabel
+      key hud.push
+      fontSize 16
+      color $textDim
+    end
+    frame pushBar
+      size fill 10
+      fill #FFFFFF22
+      radius 5
+      clip
+      frame fill
+        size fill fill
+        widthRatio pushReady
+        fill linear 0 0 1 0 #FF8A20 $accent
+        radius 5
+      end
+    end
+  end
+  text goal
+    pos 16 504
+    size 300 hug
+    constraints left bottom
+    visible showGoal
+    key hud.goal
+    fontSize 18
+    color $text
+  end
+  text countdown
+    pos 280 150
+    size 400 hug
+    constraints center center
+    visible countdown
+    content {countdown}
+    fontSize 120
+    color $accent
+    textAlign center
+  end
+  text go
+    pos 180 180
+    size 600 hug
+    constraints center center
+    visible go
+    key hud.go
+    fontSize 80
+    color $accent
+    textAlign center
+  end
+  text respawn
+    pos 130 240
+    size 700 hug
+    constraints center center
+    visible !alive
+    key hud.respawn
+    fontSize 34
+    color $accent
+    textAlign center
+  end
+  text downed
+    pos 130 290
+    size 700 hug
+    constraints center center
+    visible downed
+    key hud.downed
+    fontSize 22
+    color $accent
+    textAlign center
+  end
+  text won
+    pos 130 180
+    size 700 hug
+    constraints center center
+    visible won
+    key hud.won
+    fontSize 48
+    color $accent
+    textAlign center
+  end
+  text lost
+    pos 130 180
+    size 700 hug
+    constraints center center
+    visible lost
+    key hud.lost
+    fontSize 48
+    color $accent
+    textAlign center
+  end
+  frame chat
+    pos 16 330
+    size 420 hug
+    constraints left bottom
+    layout column
+    gap 6
+    frame chatLines
+      size fill hug
+      layout column
+      gap 4
+      list chat
+      frame line
+        size hug hug
+        layout row
+        gap 8
+        padding 3 10
+        fill #0A0D14A0
+        radius 6
+        text from
+          content {name}
+          fontSize 16
+          color $accent
+        end
+        text said
+          size hug hug
+          content {text}
+          fontSize 16
+          color $text
+          maxLines 2
+        end
+      end
+    end
+    frame chatBox
+      size fill 38
+      layout row
+      align center
+      padding 0 10
+      fill #0A0D14D0
+      stroke 1 $panelStroke
+      radius 8
+      visible chatOpen
+      text chatInput
+        size fill hug
+        textInput chatDraft chat.send
+        placeholder chat.placeholder
+        maxLength 80
+        fontSize 16
+        color $text
+        maxLines 1
+      end
+    end
+  end
+end

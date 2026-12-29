@@ -58,21 +58,32 @@ public:
                const std::string& userFolder) override;
     void loadSave(const std::string& userFolder);
     void debugUi(mealkit::game::GameContext& ctx) override;
+    // Split screen: a view per player on this PC (chosen in the lobby)
+    mealkit::u32 viewCount(const mealkit::game::GameContext& ctx) const override;
 
 private:
     screens::Flow m_flow; // screen flow (menu, lobby, pause, results)
     mealkit::scene::Scene m_scene;                       // the flattened match scene (also drawn behind menus)
     const mealkit::scene::Scene* m_sceneSource = nullptr; // the source m_scene was made from
     mealkit::game::PlayOptions m_options;
-    GameCamera m_camera;     // virtual cameras of the match scene + cutscenes
     GameCamera m_menuCamera; // behind the menu/lobby
     std::vector<std::string> m_cameraEvents; // cutscene feedback rows fired this frame
     MatchPhase m_lastPhase = MatchPhase::Waiting;
-    LocalInput m_input;
-    LocalPrediction m_prediction; // moves only my character's appearance ahead (hides input delay)
+    // What each player on this PC has of their own, by local index (session.localPlayerAt). [0] is there with one player too
+    struct Local {
+        GameCamera camera; // virtual cameras of the match scene + cutscenes
+        LocalInput input;
+        LocalPrediction prediction; // moves only this character's appearance ahead (hides input delay)
+        mealkit::u32 hud = 0;
+        HudVm hudVm;
+        std::array<NameTagVm, mealkit::session::kMaxPlayers> tags; // must live until drawAt draws them
+    };
+    std::array<Local, mealkit::session::kMaxLocalPlayers> m_locals;
+    void openHuds(mealkit::game::GameContext& ctx, mealkit::u32 count);
     WorldView m_view;
     std::vector<mealkit::render::ReflectionProbe> m_probes; // reflection probes (filled every frame)
     std::vector<mealkit::render::PointLight> m_lights;      // point lights (filled every frame)
+    f32 m_cameraStep = 0.0f;
     mealkit::f64 m_cameraTime = 0.0, m_menuTime = 0.0; // last buildFrame times (camera dt)
     Effects m_effects;              // tick events → view effects
     mealkit::f64 m_viewTime = 0.0;  // clock for view effects (sum of update dt)
@@ -80,8 +91,7 @@ private:
     mealkit::audio::Subscription m_beat; // held here: the callback writes m_pulse, so it must not outlive this object
     mealkit::audio::Handle m_wind;       // outdoor wind, made without a sound file
     // Game screen UI (assets/ui): HUD and name tags above characters (world-space UI)
-    mealkit::u32 m_hud = 0, m_nameTag = 0;
-    HudVm m_hudVm;
+    mealkit::u32 m_nameTag = 0;
     // Progress data (saves/progress.save): saved at match start, on falls, and every 30 seconds
     SaveData m_save;
     bool m_saveLoaded = false;
@@ -92,7 +102,6 @@ private:
 #if COOP_HAS_VOICE
     mealkit::voice::Service m_voice; // push-to-talk voice chat (settings.voice.mode, action voice_talk); off until the player turns it on
 #endif
-    std::array<NameTagVm, mealkit::session::kMaxPlayers> m_tagVms; // must live until drawAt draws them
     // State drawn during hitstop: the two tick states and interpolation fraction at the moment it started (the simulation keeps running)
     bool m_frozen = false;
     WorldState m_frozenPrevious, m_frozenCurrent;

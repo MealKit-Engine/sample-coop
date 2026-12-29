@@ -2,7 +2,7 @@
 
 The screens around a match: title → menu → solo, create a room, join (LAN rooms or an address) or a Steam room → lobby (names, ready, one lobby choice, chat) → loading → match (chat, pause) → results → back to the lobby. On a disconnect or a refused connection, a notice explains why and returns to the menu.
 
-- Version 0.3.3, engine 0.9, requires the engine modules `game`, `ui`, `loc` 0.2, `settings`, `input`, `session`
+- Version 0.4.0, engine 0.9, requires the engine modules `game`, `ui`, `loc` 0.2, `settings`, `input`, `session`
 - Code: `app/Flow.h` (`screens::Flow`), view models `app/Screens.h`, the chat line `view/Chat.h` (for your HUD view model)
 - Screens: `modules/screens/ui/{title,menu,join,lobby,loading,pause,results,message}.ui`, text `modules/screens/strings/<lang>.txt`
 
@@ -81,6 +81,10 @@ if (m_flow.takeSaveChanged()) mealkit::game::writeSave(m_save, ctx.userFolder, "
 
 `FlowGame::choices` lists string keys of what a player can pick in the lobby (a character, a team, a car), and `memberChoice` reads another player's pick from their loadout. The module's `lobby.ui` names three options `lobby.option1..3`: give them your names in your `assets/strings/<lang>.txt` (`lobby.option1 = Knight`), or copy `lobby.ui` and change its `select` line for more options. The pick is saved in `lobbyChoice`; put it in the match with `game::setLoadout` in `GameInstance::lobby`.
 
+### Several players on one PC
+
+`FlowGame::localPlayers` is how many your game takes on one PC (split screen or a shared camera, up to 4). Above 1 the lobby shows "On this PC", in solo and in online rooms, and hands the choice to the engine (`MatchService::setLocalPlayers`): each further player gets a place in the room and a gamepad. Anyone's `menu.pause` opens the pause screen. Your game asks for everyone's input and draws the views: engine docs/CODING_MODEL.md "Several players on one PC". With an engine older than 0.9.74, leave it at 1.
+
 ## Changing the screens
 
 The flow opens `assets/ui/<name>.ui` when your project has one, else the module's. To restyle a screen, copy it from `modules/screens/ui/` to `assets/ui/` and edit your copy: the module stays unmodified, so `module.ps1 update` keeps working. Text works the same way: a line in your `assets/strings/<lang>.txt` replaces the module's line with the same key.
@@ -91,6 +95,7 @@ Only the engine's `ctx.match` (`game::MatchService`) opens and closes sessions; 
 
 ## Version history
 
+- 0.4.0: the lobby lets the player choose how many play on this PC (`FlowGame::localPlayers`)
 - 0.3.3: the composed numbers in a header (`app/ScreensSystem.h`), so a game can read them
 - 0.3.2: short summary, features, Korean text, cover and demo clip for the registry site
 - 0.3.1: the text for a player the host removed

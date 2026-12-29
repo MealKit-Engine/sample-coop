@@ -34,6 +34,7 @@ void fillHud(const World& world, u8 localPlayer, const ViewTuning& look,
         row.you = i == localPlayer;
         row.color = look.playerColors[i];
     }
+    if (localPlayer < vm.playersCount) vm.playerName = names[localPlayer], vm.playerColor = look.playerColors[localPlayer];
     const Pawn* pawn = playerPawn(state, localPlayer);
     vm.alive = pawn != nullptr;
     const u32 cooldown = tuning.shoveCooldown.value;

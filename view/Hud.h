@@ -24,6 +24,8 @@ MEALKIT_STRUCT(PlayerRowVm) {
 };
 
 MEALKIT_VIEWMODEL(HudVm) {
+    MEALKIT_FIELD(std::string, playerName, {}, "내 이름 (화면 분할)");
+    MEALKIT_FIELD(mealkit::Color, playerColor, {}, "내 색 (화면 분할)");
     MEALKIT_FIELD(mealkit::f32, time, 0.0f, "남은 경기 시간 (초, 끝없는 경기면 지난 시간)");
     MEALKIT_FIELD(mealkit::u32, countdown, 0, "시작 카운트다운 (초, 0이면 없음)");
     MEALKIT_FIELD(bool, go, false, "막 시작했다 (시작! 표시)");

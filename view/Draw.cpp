@@ -124,7 +124,7 @@ void drawHero(const asset::Model& hero, const sim::Ragdoll& a, const sim::Ragdol
 }
 
 void drawWorld(const World& world, const WorldState& previous, const WorldState& current, f32 alpha, u8 localPlayer, f64 now, f64 viewTime,
-               const ViewTuning& look, asset::ModelCache& models, WorldView& view, render::DrawList& out, const Vec3& localOffset) {
+               const ViewTuning& look, asset::ModelCache& models, WorldView& view, render::DrawList& out, const PlayerOffsets& offsets) {
     const PawnLook& pl = look.pawn;
     const render::MeshId box = models.boxMesh();
     const asset::Model* figure = pl.model.empty() ? nullptr : models.view(pl.model);
@@ -145,7 +145,8 @@ void drawWorld(const World& world, const WorldState& previous, const WorldState&
         const Pawn* before = previous.pawns.get(id); // Pawns created this tick have no previous state
         const Pawn& a = before ? *before : b;
         const u8 player = pawnPlayer(current, b);
-        const Vec3 pos = lerp(a.position, b.position, alpha) + (player == localPlayer ? localOffset : Vec3{});
+        const Vec3 ahead = player < offsets.size() ? offsets[player] : Vec3{};
+        const Vec3 pos = lerp(a.position, b.position, alpha) + ahead;
         f32& yaw = view.facing[id.slot];
         if (!before) yaw = 0.0f;
         if (b.velocity.x * b.velocity.x + b.velocity.z * b.velocity.z > pl.turnMinSpeed * pl.turnMinSpeed)
@@ -168,16 +169,15 @@ void drawWorld(const World& world, const WorldState& previous, const WorldState&
         if (b.mover.mode == sim::MoveMode::Ragdoll) { // active ragdoll: the hero model, or each part as a box, from its own bodies
             const sim::Ragdoll& ra = a.mover.mode == sim::MoveMode::Ragdoll ? a.mover.ragdoll : b.mover.ragdoll;
             const sim::Ragdoll& rb = b.mover.ragdoll;
-            const Vec3 offset = player == localPlayer ? localOffset : Vec3{};
             if (hero) { // closed eyes when down, a wide mouth while knocked over, a smile at the goal
                 HeroFace face;
                 face.blink = b.downed ? 1.0f : asset::blinkWeight(viewTime, id.slot);
                 face.mouthOpen = !b.downed && rb.limpTicks > 0 ? 1.0f : 0.0f;
                 face.smile = matchFlow(current).phase >= MatchPhase::RoundEnd && matchFlow(current).roundWinner == 0 ? 1.0f : 0.0f;
-                drawHero(*hero, ra, rb, alpha, offset, {pos, color.value, {}, {1, 1, 1}, flags}, face, view.deforms, id.slot, pos.y - pl.footOffset, out);
+                drawHero(*hero, ra, rb, alpha, ahead, {pos, color.value, {}, {1, 1, 1}, flags}, face, view.deforms, id.slot, pos.y - pl.footOffset, out);
             }
             for (u32 i = 0; !hero && i < sim::kRagdollParts; ++i)
-                out.add(box, {lerp(ra.partPositions[i], rb.partPositions[i], alpha) + offset, color.value,
+                out.add(box, {lerp(ra.partPositions[i], rb.partPositions[i], alpha) + ahead, color.value,
                               nlerp(ra.partRotations[i], rb.partRotations[i], alpha), sim::ragdollPartSize(i, rb.height), flags});
             // Footsteps: a leg is furthest ahead, and its foot comes down, where the cosine of the gait's phase changes its sign (sim::ragdollGait)
             const u8 half = std::cos(rb.phase) > 0.0f ? 1 : 0;

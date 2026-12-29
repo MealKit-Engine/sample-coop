@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.3.3; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.4.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "screens/app/Screens.h"
@@ -27,6 +27,9 @@ struct FlowGame {
     // (the module's lobby.ui uses lobby.option1..3). Empty = no choice (hidden)
     std::span<const char* const> choices;
     mealkit::u32 (*memberChoice)(const mealkit::session::LobbyMember& member) = nullptr; // another player's choice (from their loadout)
+    // Most players on one PC (a shared camera or split screen, up to 4). Above 1 the lobby lets the player choose how many; needs an engine with
+    // MatchService::setLocalPlayers (0.9.74)
+    mealkit::u32 localPlayers = 1;
     // The match (only while the simulation runs)
     bool inMatch = false;
     bool results = false; // the simulation reached its results phase (same tick for everyone)

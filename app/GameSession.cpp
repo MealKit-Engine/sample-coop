@@ -82,16 +82,19 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     sim().start(options, game::tickDt(), [&](World& world, u32 physicsThreads) {
         Headless::startWorld(world, match, tuning, m_scene, ctx.models, physicsThreads); // same match start as headless
     });
-    m_camera.load(m_scene, ctx.viewTuning<ViewTuning>().camera); // the scene's virtual cameras, assets/cutscenes/*.cutscene
+    for (u32 i = 0; i < session.localPlayerCount(); ++i) {
+        Local& local = m_locals[i];
+        local.camera.load(m_scene, ctx.viewTuning<ViewTuning>().camera); // the scene's virtual cameras, assets/cutscenes/*.cutscene
+        local.input.clearLatches();
+        local.prediction.reset();
+        local.hudVm = {};
+    }
     m_lastPhase = MatchPhase::Waiting;
-    m_input.clearLatches();
-    m_prediction.reset();
     m_effects = {};
     m_view.anims.clear();
     m_view.animTime = -1.0;
     m_view.deforms.clear();
     m_view.animStates.load(); // assets/animation/<set>.anim (character animation states)
-    m_hudVm = {};
     // Match sounds (assets/sounds.events "bank match") are in memory from here on; the loading screen hides the wait
     ctx.audio.setBanks({"match"});
     // Music (assets/sounds.events "music arena"): bass alone until the round starts, the tension parameter brings in drums and arpeggio
@@ -111,10 +114,25 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     loadSave(ctx.userFolder);
     ++m_save.matchesStarted;
     game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
-    if (!ctx.ui.isOpen(m_hud)) m_hud = ctx.ui.open("ui/hud.ui");
     if (!ctx.ui.isOpen(m_nameTag)) m_nameTag = ctx.ui.openWorld("ui/nametag.ui");
-    ctx.ui.bind(m_hud, m_hudVm);
+    openHuds(ctx, session.localPlayerCount());
 }
+
+// One HUD per player on this PC, each in its view: a smaller one when the screen is split
+void GameSession::openHuds(game::GameContext& ctx, u32 count) {
+    for (u32 i = 0; i < count; ++i) {
+        Local& local = m_locals[i];
+        if (!ctx.ui.isOpen(local.hud)) {
+            local.hud = ctx.ui.open(count > 1 ? "ui/hud_split.ui" : "ui/hud.ui");
+            ctx.ui.bind(local.hud, local.hudVm);
+        }
+        if (count <= 1) continue;
+        const render::Viewport part = game::splitArea(ctx.viewport, i, count);
+        ctx.ui.setPlayer(local.hud, static_cast<i32>(i), &part);
+    }
+}
+
+u32 GameSession::viewCount(const game::GameContext& ctx) const { return sim().started() ? ctx.session.localPlayerCount() : 1u; }
 
 // Match end (back to lobby, left, disconnected): discard the World and close match screens. The save remains
 void GameSession::stop(game::GameContext& ctx) {
@@ -127,9 +145,12 @@ void GameSession::stop(game::GameContext& ctx) {
     ctx.audio.stopMusic(1.0f);
     ctx.audio.stopLines(); // the bank stays: start() of the next match loads what it needs
     ctx.audio.setSnapshot(sounds::snapshot::pause, false);
-    if (m_hud) ctx.ui.close(m_hud);
+    for (Local& local : m_locals) {
+        if (local.hud) ctx.ui.close(local.hud);
+        local.hud = 0;
+    }
     if (m_nameTag) ctx.ui.close(m_nameTag);
-    m_hud = m_nameTag = 0;
+    m_nameTag = 0;
     m_flow.stop(ctx);
     m_frozen = false;
     game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
@@ -148,6 +169,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     flow.playerColors = look.playerColors;
     flow.choices = kBodyKeys;
     flow.memberChoice = memberBody;
+    flow.localPlayers = session::kMaxLocalPlayers; // split screen
     if (sim().started()) {
         const WorldState& s = sim().world().state;
         if (const screens::Tuning* t = sim().world().systems.viewSettings<screens::Tuning>("screens")) screens::applyTuning(flow, *t);
@@ -156,7 +178,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
         flow.playerCount = s.playerCount;
         for (u32 i = 0; i < s.playerCount; ++i) flow.score[i] = s.slots[i].revives; // results rank: most teammates revived
     }
-    m_flow.update(ctx, flow, screens::saveFields(m_save), screens::hudChat(m_hudVm, m_hud), dt);
+    m_flow.update(ctx, flow, screens::saveFields(m_save), screens::hudChat(m_locals[0].hudVm, m_locals[0].hud), dt);
     if (m_flow.takeSaveChanged()) game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
     if (!sim().started()) {
         if (ctx.scene && ctx.scene != m_sceneSource) { // arena shown behind the menu
@@ -166,30 +188,39 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
         return;
     }
 
+    const u32 localCount = session.localPlayerCount();
+    openHuds(ctx, localCount); // the window's size may have changed
     const bool menuOpen = m_flow.blocksInput(); // during pause/chat/results: the character stands still and the camera stays
-    if (!menuOpen && !m_camera.brain.blocksInput()) {
-        m_camera.control(ctx.window, ctx.actions, sim().world().systems);
-        m_input.poll(ctx.actions);
+    for (u32 i = 1; i < localCount; ++i) {
+        Local& local = m_locals[i];
+        if (menuOpen || local.camera.brain.blocksInput()) continue;
+        local.camera.controlPad(ctx.actionsOf(i), sim().world().systems);
+        local.input.poll(ctx.actionsOf(i));
+    }
+    if (!menuOpen && !m_locals[0].camera.brain.blocksInput()) {
+        m_locals[0].camera.control(ctx.window, ctx.actions, sim().world().systems);
+        m_locals[0].input.poll(ctx.actions);
         // Debug cheats don't modify state directly; they're sent as confirmed commands (all peers process them on the same tick)
         if (ctx.actions.pressed("debug.shockwave")) sim::sendCommand(session, DebugStunAll{});
         if (ctx.actions.pressed("menu.settings")) ctx.settings.open(); // standard settings screen (the HUD's [Settings] button calls settings.open directly from the .ui)
     } else
-        m_camera.release(ctx.window);
+        m_locals[0].camera.release(ctx.window);
     const bool hitStop = ctx.feedback.hitStop(); // freezes only the view: view clock/effects/camera focus (the simulation continues)
     if (!hitStop) m_viewTime += dt;
     m_pulse = std::max(m_pulse - static_cast<f32>(dt) / std::max(look.goalPulseSeconds, 0.01f), 0.0f);
     m_view.animStates.poll(dt); // edits to the .anim files apply while playing
-    m_camera.cutscenes.poll(dt);
+    for (u32 i = 0; i < localCount; ++i) m_locals[i].camera.cutscenes.poll(dt);
     m_effects.prune(m_viewTime, look.shockwave);
 
     // Every confirmed tick: build and send local input, and move tick events into view effects
-    auto sample = [&](u32 tick) {
-        GameInput gi = m_input.sample(ctx.actions, m_camera);
-        if (m_flow.blocksInput() || m_camera.brain.blocksInput()) gi = GameInput{}; // cutscenes block only input, never the simulation
-        m_input.clearLatches();
+    auto sample = [&](u32 tick, u32 i) { // for each player on this PC
+        Local& local = m_locals[i];
+        GameInput gi = local.input.sample(ctx.actionsOf(i), local.camera);
+        if (m_flow.blocksInput() || local.camera.brain.blocksInput()) gi = GameInput{}; // cutscenes block only input, never the simulation
+        local.input.clearLatches();
         if (m_options.bot) {
-            Headless::botCommands(tick, session.localPlayer(), session);
-            return Headless::botInput(tick, session.localPlayer());
+            if (i == 0) Headless::botCommands(tick, session.localPlayer(), session);
+            return Headless::botInput(tick, session.localPlayerAt(i));
         }
         session::PlayerInput pi;
         std::memcpy(pi.bytes, &gi, sizeof(gi));
@@ -202,16 +233,19 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
             if (e.player == session.localPlayer() && e.kind == EventKind::Push) ++m_save.pushes;
             m_effects.onEvent(e, m_viewTime, look.shockwave, world.tuning.heroHalfHeight);
             onWorldEvent(e, world.state, m_viewTime, m_view); // flash on a stunned chaser
-            ctx.feedback.trigger(e, session.localPlayer()); // sound/shake/flash/hitstop are decided by the feedback table
+            ctx.feedback.trigger(e, session.isLocalPlayer(e.player) ? e.player : session.localPlayer()); // sound/shake/flash/hitstop are decided by the feedback table
         }
         if (saveNow) game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
         // Staging from simulation phases: every peer sees the same tick, so shared cutscenes start together
         const MatchPhase phase = matchFlow(world.state).phase;
         if (phase != m_lastPhase) {
-            if (phase == MatchPhase::Countdown && !look.camera.introCutscene.empty())
-                m_camera.brain.playCutscene(m_camera.cutscenes, look.camera.introCutscene);
-            if (phase == MatchPhase::Playing) m_camera.brain.stopCutscene(); // the countdown can be shorter than the clip
-            m_camera.brain.setActive(look.camera.resultsCamera, phase == MatchPhase::Results); // game code only switches cameras on/off
+            for (u32 i = 0; i < localCount; ++i) {
+                GameCamera& camera = m_locals[i].camera;
+                if (phase == MatchPhase::Countdown && !look.camera.introCutscene.empty())
+                    camera.brain.playCutscene(camera.cutscenes, look.camera.introCutscene);
+                if (phase == MatchPhase::Playing) camera.brain.stopCutscene(); // the countdown can be shorter than the clip
+                camera.brain.setActive(look.camera.resultsCamera, phase == MatchPhase::Results); // game code only switches cameras on/off
+            }
             // Music follows the phase: full while playing, half at round end/results (with a stinger on the next bar, which ducks the music)
             ctx.audio.setGlobalParam("tension", phase == MatchPhase::Playing ? 1.0f : phase >= MatchPhase::RoundEnd ? 0.5f : 0.0f);
             if (phase == MatchPhase::Playing) ctx.audio.say2D(sounds::event::line_go); // a dialogue line: later ones wait for it
@@ -225,15 +259,19 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
 
     // Moving my character ahead: by my movement inputs sent but not yet executed (view only, only during play)
     const World& world = sim().world();
-    const u8 me = session.localPlayer();
-    m_prediction.begin();
-    sim().forEachPendingInput([&](u32, const session::PlayerInput& in) { m_prediction.addInput(world, me, in); });
-    m_prediction.update(static_cast<f32>(dt), look.prediction, matchFlow(world.state).phase == MatchPhase::Playing && playerPawn(world.state, me));
+    for (u32 i = 0; i < localCount; ++i) {
+        LocalPrediction& prediction = m_locals[i].prediction;
+        const u8 me = session.localPlayerAt(i);
+        prediction.begin();
+        sim().forEachPendingInput([&](u32, const session::PlayerInput& in) { prediction.addInput(world, me, in); }, i);
+        prediction.update(static_cast<f32>(dt), look.prediction, matchFlow(world.state).phase == MatchPhase::Playing && playerPawn(world.state, me));
+    }
 
     // Game screen UI: state → view model, button actions (changes to the simulation go through confirmed commands)
     std::array<std::string, session::kMaxPlayers> names;
     for (u32 i = 0; i < names.size(); ++i) names[i] = screens::Flow::playerName(session, i);
-    fillHud(sim().world(), session.localPlayer(), look, names, m_hudVm);
+    for (u32 i = 0; i < localCount; ++i) fillHud(sim().world(), session.localPlayerAt(i), look, names, m_locals[i].hudVm);
+    HudVm& hud = m_locals[0].hudVm; // what is about this PC is on the first player's
     m_save.playSeconds += static_cast<f32>(dt);
     m_saveTimer += dt;
     if (m_saveTimer >= 30.0) {
@@ -242,33 +280,35 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     }
     // Network display for players (turned off in player settings): per-player ping, and who it is when stalled waiting for input
     const bool showNet = ctx.settings.values().gameplay.showNetwork && !session.isOffline();
-    for (u32 i = 0; i < m_hudVm.playersCount; ++i) {
-        PlayerRowVm& row = m_hudVm.players[i];
+    for (u32 i = 0; i < hud.playersCount; ++i) {
+        PlayerRowVm& row = hud.players[i];
         row.ping = session.pingMs(i);
         row.pingBad = showNet && i != 0 && row.ping >= look.badPingMs;
         row.pingGood = showNet && i != 0 && !row.pingBad;
     }
-    m_hudVm.waiting.clear();
+    hud.waiting.clear();
     if (const u32 mask = showNet ? session.waitingFor() : 0u) {
         std::string list;
-        for (u32 i = 0; i < m_hudVm.playersCount; ++i)
+        for (u32 i = 0; i < hud.playersCount; ++i)
             if (mask & (1u << i)) list += (list.empty() ? "" : ", ") + names[i];
-        m_hudVm.waiting = ctx.strings.format("hud.waiting", {{"names", list}});
+        hud.waiting = ctx.strings.format("hud.waiting", {{"names", list}});
     }
 #if COOP_HAS_SCRIPT
     if (m_scripts) {
         m_scripts->update(dt);
-        m_hudVm.scriptText = m_scripts->value("hud");
+        hud.scriptText = m_scripts->value("hud");
     }
 #endif
-    m_hudVm.totalFalls = m_save.falls;
-    m_hudVm.playMinutes = static_cast<u32>(m_save.playSeconds / 60.0f);
+    hud.totalFalls = m_save.falls;
+    hud.playMinutes = static_cast<u32>(m_save.playSeconds / 60.0f);
     for (const ui::Action& a : ctx.ui.actions())
         if (a.name == "debug.shockwave") sim::sendCommand(session, DebugStunAll{});
 }
 
 void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParams& frame, render::DrawList& out) {
-    const u8 localPlayer = ctx.session.localPlayer();
+    const u8 localPlayer = ctx.session.localPlayerAt(ctx.view);
+    Local& local = m_locals[ctx.view];
+    GameCamera& camera = local.camera;
     const bool started = sim().started();
     const ViewTuning& look = ctx.viewTuning<ViewTuning>();
     if (!started) { // behind the menu/lobby: slowly circles and shows the arena
@@ -289,7 +329,7 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
     }
     // When hitstop starts, hold the image of that moment, and return to the current state when it ends
     const bool hitStop = ctx.feedback.hitStop();
-    if (hitStop && !m_frozen) {
+    if (hitStop && !m_frozen) { // (once: the first view sets m_frozen)
         m_frozenPrevious = sim().previous();
         m_frozenCurrent = sim().world().state;
         m_frozenAlpha = sim().alpha();
@@ -307,36 +347,42 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
         mine = c ? current.pawns.get(c->pawn) : nullptr;
         if (mine) {
             const Pawn* before = previous.pawns.get(c->pawn);
-            target = lerp(before ? before->position : mine->position, mine->position, alpha) + m_prediction.offset;
+            target = lerp(before ? before->position : mine->position, mine->position, alpha) + local.prediction.offset;
         }
     }
-    const f32 dt = static_cast<f32>(std::clamp(now - m_cameraTime, 0.0, 0.1)); // first frame / stalls: no jumps
-    m_cameraTime = now;
+    if (ctx.view == 0) { // one step for every view of this frame
+        m_cameraStep = static_cast<f32>(std::clamp(now - m_cameraTime, 0.0, 0.1)); // first frame / stalls: no jumps
+        m_cameraTime = now;
+    }
+    const f32 dt = m_cameraStep;
     m_cameraEvents.clear();
-    const Vec3 shake = ctx.feedback.cameraShake(mine ? target : m_camera.brain.pose().position); // impulses come from the feedback table
-    m_camera.update(sim().world(), mine, mine ? &target : nullptr, hitStop ? 0.0f : dt, ctx.settings.values().display.fov, shake,
-                    m_cameraEvents);
-    m_camera.apply(ctx.viewport, look.camera, frame);
-    for (const std::string& row : m_cameraEvents) ctx.feedback.play(row, frame.cameraPos); // cutscene events
+    const Vec3 shake = ctx.feedback.cameraShake(mine ? target : camera.brain.pose().position); // impulses come from the feedback table
+    camera.update(sim().world(), mine, mine ? &target : nullptr, hitStop ? 0.0f : dt, ctx.settings.values().display.fov, shake,
+                  m_cameraEvents);
+    camera.apply(ctx.viewport, look.camera, frame);
+    if (ctx.view == 0) // every view plays the same cutscene
+        for (const std::string& row : m_cameraEvents) ctx.feedback.play(row, frame.cameraPos); // cutscene events
     applyEnvironment(m_scene.environment, ctx.models, frame);
     applyProbes(m_scene, ctx.models, m_probes, frame);
     applyLights(m_scene, m_view, m_viewTime, m_lights, frame);
 
-    m_view.deforms.begin(m_viewTime, asset::windVelocity(frame.windDirection, frame.windStrength));
+    if (ctx.view == 0) m_view.deforms.begin(m_viewTime, asset::windVelocity(frame.windDirection, frame.windStrength));
     drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, m_view.deforms, out);
     m_view.animEvents.clear();
+    PlayerOffsets offsets{}; // every player on this PC is drawn ahead, in each other's view too
+    for (u32 i = 0; i < ctx.session.localPlayerCount(); ++i)
+        if (const u8 player = ctx.session.localPlayerAt(i); player < offsets.size()) offsets[player] = m_locals[i].prediction.offset;
     drawGoal(sim().world(), look, m_pulse, ctx.models.boxMesh(), out);
-    drawWorld(sim().world(), previous, current, alpha, localPlayer, now, m_viewTime, look, ctx.models, m_view, out, m_prediction.offset);
+    drawWorld(sim().world(), previous, current, alpha, localPlayer, now, m_viewTime, look, ctx.models, m_view, out, offsets);
     for (const WorldView::AnimEvent& e : m_view.animEvents) ctx.feedback.play(e.row, e.position); // footsteps etc. (feedback table rows)
     // Name tags above characters (world-space UI): above the interpolated position
-    for (u32 slot = 0; slot < current.playerCount && slot < m_tagVms.size(); ++slot) {
+    for (u32 slot = 0; slot < current.playerCount && slot < local.tags.size(); ++slot) {
         const Pawn* pawn = playerPawn(current, slot);
         if (!pawn) continue;
         const Controller* c = current.controllers.get(current.slots[slot].controller);
         const Pawn* before = c ? previous.pawns.get(c->pawn) : nullptr;
-        const Vec3 at = lerp(before ? before->position : pawn->position, pawn->position, alpha) +
-                        (slot == localPlayer ? m_prediction.offset : Vec3{});
-        NameTagVm& tag = m_tagVms[slot];
+        const Vec3 at = lerp(before ? before->position : pawn->position, pawn->position, alpha) + offsets[slot];
+        NameTagVm& tag = local.tags[slot];
         tag.name = screens::Flow::playerName(ctx.session, slot);
         tag.you = slot == localPlayer;
 #if COOP_HAS_VOICE
