@@ -1,5 +1,5 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry screens 0.4.0 a0b063166e2fa1495c87e9e68b1b03d7152082bb https://github.com/KingProtea99/module-screens v0.4.0
+source registry screens 0.4.0 86946fbdebb4b254a16dbcdbacf01f1d1c58a06a https://github.com/KingProtea99/module-screens v0.4.0
 4fc287c7f7ab43f24ad1f7c981b5d15bac5ded56ee652d9da70e91d87ed321f8  app/Flow.cpp
 4efcd7cc6aecc66987e5d510171d426e6290926c0ce99aa690c52a75da318ece  app/Flow.h
 35f0c6cfb8b315da71ecf0ce5628fa09fc59aa019c25e741b1ddc0c8c18c9ebb  app/Screens.h
@@ -21,6 +21,6 @@ c157f92aa84d24d9524631f93af649b48a9756fc384805f01be2ead25633464f  assets/ui/titl
 97ce62bf1c5550eb520d0459cabffbb7beb5f8acfe65711baf24642de36030e9  editor/Demo.cpp
 e0c2102ed8074eeb1a2da64c71c65e266c9ee52250cd355650ae7682f3be7b91  editor/ScreensWindow.cpp
 f6f4c6eac2951520252a60a045ac4a2b0f6b6c65b345021dd2870212027187eb  LICENSE
-b5437341f57582618d8753fd0853c81998c08153a80397bda25a7a2a5070af41  module.txt
+67bfa430d476f04702db81c73d3fb5c9c54c8b292c96ff1dac3d763f8319cc63  module.txt
 28c3ce0ae3dfe3eb21c6c0768815342fa8022b8ad06a0b67ccfcad4743c531af  README.md
 0390aa466e1d9231f55f350f7521159cfac877ac8b036b4ad9141e001cdb0d47  view/Chat.h
