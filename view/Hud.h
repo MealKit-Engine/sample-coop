@@ -14,44 +14,44 @@
 namespace coop {
 
 MEALKIT_STRUCT(PlayerRowVm) {
-    MEALKIT_FIELD(std::string, name, {}, "이름");
-    MEALKIT_FIELD(mealkit::u32, falls, 0, "쓰러진 횟수");
-    MEALKIT_FIELD(bool, you, false, "내 줄");
-    MEALKIT_FIELD(mealkit::Color, color, {}, "플레이어 색");
-    MEALKIT_FIELD(mealkit::u32, ping, 0, "호스트와의 왕복 시간 (ms)");
-    MEALKIT_FIELD(bool, pingGood, false, "핑을 보인다 (좋음)");
-    MEALKIT_FIELD(bool, pingBad, false, "핑을 보인다 (나쁨)");
+    MEALKIT_FIELD(std::string, name, {}, "Name");
+    MEALKIT_FIELD(mealkit::u32, falls, 0, "Times downed");
+    MEALKIT_FIELD(bool, you, false, "My row");
+    MEALKIT_FIELD(mealkit::Color, color, {}, "Player color");
+    MEALKIT_FIELD(mealkit::u32, ping, 0, "Round trip to the host (ms)");
+    MEALKIT_FIELD(bool, pingGood, false, "Ping is shown (good)");
+    MEALKIT_FIELD(bool, pingBad, false, "Ping is shown (bad)");
 };
 
 MEALKIT_VIEWMODEL(HudVm) {
-    MEALKIT_FIELD(std::string, playerName, {}, "내 이름 (화면 분할)");
-    MEALKIT_FIELD(mealkit::Color, playerColor, {}, "내 색 (화면 분할)");
-    MEALKIT_FIELD(mealkit::f32, time, 0.0f, "남은 경기 시간 (초, 끝없는 경기면 지난 시간)");
-    MEALKIT_FIELD(mealkit::u32, countdown, 0, "시작 카운트다운 (초, 0이면 없음)");
-    MEALKIT_FIELD(bool, go, false, "막 시작했다 (시작! 표시)");
-    MEALKIT_FIELD(mealkit::f32, pushReady, 1.0f, "밀치기 준비 (0..1)");
-    MEALKIT_FIELD(bool, alive, true, "내 캐릭터가 있다");
-    MEALKIT_FIELD(bool, downed, false, "내가 쓰러져 있다");
-    MEALKIT_FIELD(mealkit::u32, revive, 0, "부활 진행 (%)");
-    MEALKIT_FIELD(mealkit::u32, goalMeters, 0, "목표까지 거리 (m)");
-    MEALKIT_FIELD(bool, showGoal, false, "목표 거리를 보인다");
-    MEALKIT_FIELD(bool, won, false, "성공 (라운드 끝)");
-    MEALKIT_FIELD(bool, lost, false, "실패 (라운드 끝)");
-    MEALKIT_FIELD(mealkit::u32, totalFalls, 0, "기록: 모든 매치에서 쓰러진 횟수 (세이브)");
-    MEALKIT_FIELD(mealkit::u32, playMinutes, 0, "기록: 플레이 시간 (분, 세이브)");
-    MEALKIT_LIST(PlayerRowVm, players, mealkit::session::kMaxPlayers, "플레이어");
-    MEALKIT_LIST(screens::ChatLineVm, chat, 5, "채팅 (최근, 잠시 보인다)");
-    MEALKIT_FIELD(bool, chatOpen, false, "채팅을 치는 중");
-    MEALKIT_FIELD(std::string, scriptText, {}, "스크립트가 정한 글자 (assets/scripts, 값 이름 hud)");
-    MEALKIT_FIELD(std::string, waiting, {}, "입력을 기다리는 플레이어 (멈췄을 때, 플레이어 설정으로 끈다)");
-    MEALKIT_FIELD(std::string, chatDraft, {}, "보낼 채팅 (글자 입력)");
+    MEALKIT_FIELD(std::string, playerName, {}, "My name (split screen)");
+    MEALKIT_FIELD(mealkit::Color, playerColor, {}, "My color (split screen)");
+    MEALKIT_FIELD(mealkit::f32, time, 0.0f, "Match time left (s, time played in an endless match)");
+    MEALKIT_FIELD(mealkit::u32, countdown, 0, "Countdown to the start (s, 0: none)");
+    MEALKIT_FIELD(bool, go, false, "The match has just begun (shows Go!)");
+    MEALKIT_FIELD(mealkit::f32, pushReady, 1.0f, "Push ready (0..1)");
+    MEALKIT_FIELD(bool, alive, true, "My character is in the match");
+    MEALKIT_FIELD(bool, downed, false, "I am downed");
+    MEALKIT_FIELD(mealkit::u32, revive, 0, "Revive progress (%)");
+    MEALKIT_FIELD(mealkit::u32, goalMeters, 0, "Distance to the goal (m)");
+    MEALKIT_FIELD(bool, showGoal, false, "Distance to the goal is shown");
+    MEALKIT_FIELD(bool, won, false, "Won (end of the round)");
+    MEALKIT_FIELD(bool, lost, false, "Lost (end of the round)");
+    MEALKIT_FIELD(mealkit::u32, totalFalls, 0, "Record: times downed in all matches (save)");
+    MEALKIT_FIELD(mealkit::u32, playMinutes, 0, "Record: time played (min, save)");
+    MEALKIT_LIST(PlayerRowVm, players, mealkit::session::kMaxPlayers, "Players");
+    MEALKIT_LIST(screens::ChatLineVm, chat, 5, "Chat (the newest lines, for a moment)");
+    MEALKIT_FIELD(bool, chatOpen, false, "Typing a chat line");
+    MEALKIT_FIELD(std::string, scriptText, {}, "Text set by a script (assets/scripts, value name hud)");
+    MEALKIT_FIELD(std::string, waiting, {}, "Player whose input the match waits for (a player setting turns it off)");
+    MEALKIT_FIELD(std::string, chatDraft, {}, "Chat line being typed");
 };
 
 MEALKIT_VIEWMODEL(NameTagVm) {
-    MEALKIT_FIELD(std::string, name, {}, "이름");
-    MEALKIT_FIELD(bool, you, false, "나");
-    MEALKIT_FIELD(bool, speaking, false, "음성 채팅으로 말하는 중");
-    MEALKIT_FIELD(mealkit::Color, color, {}, "플레이어 색");
+    MEALKIT_FIELD(std::string, name, {}, "Name");
+    MEALKIT_FIELD(bool, you, false, "Me");
+    MEALKIT_FIELD(bool, speaking, false, "Speaking in voice chat");
+    MEALKIT_FIELD(mealkit::Color, color, {}, "Player color");
 };
 
 // State → HUD (every frame). names: a name per player index (set in the lobby)
