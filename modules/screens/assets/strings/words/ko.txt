@@ -1,4 +1,4 @@
-# 채팅과 이름에서 가리는 욕설 (엔진: mealkit/game/WordFilter.h). 시작용이고 완전한 목록이 아니다: 게임의 목록은 assets/strings/<언어>.words
+# 채팅과 이름에서 가리는 욕설 (엔진: mealkit/game/WordFilter.h). 시작용이고 완전한 목록이 아니다: 게임의 목록은 assets/strings/words/<언어>.txt
 # 낱말: 그 낱말만. *낱말*: 어디에 있어도 (조사가 붙는 한국어에 맞다). !낱말: 가리지 않는다
 *시발*
 *씨발*
