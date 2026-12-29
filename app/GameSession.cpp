@@ -10,6 +10,7 @@
 #include "mealkit/game/LiveData.h"
 #include "mealkit/game/Loadout.h"
 #include "mealkit/game/MatchService.h"
+#include "mealkit/game/Moderation.h"
 #include "mealkit/game/Save.h"
 #include "mealkit/loc/Strings.h"
 #include "mealkit/platform/Window.h"
@@ -162,6 +163,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     loadSave(ctx.userFolder);
 #if COOP_HAS_VOICE
     m_voice.setProximity(look.voiceRange > 0.0f, look.voiceRange); // everyone is heard from where they stand
+    m_voice.setBlockedPlayers(ctx.moderation.blockedMask(ctx.session)); // the players screen: block
     m_voice.update(ctx.match.network(), &ctx.audio, ctx.settings.values().voice, ctx.actions.down("voice_talk"), ctx.userFolder);
 #endif
     // Screen flow: opens screens matching the session phase and handles buttons (menu/lobby/pause/results/chat)
@@ -269,7 +271,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
 
     // Game screen UI: state → view model, button actions (changes to the simulation go through confirmed commands)
     std::array<std::string, session::kMaxPlayers> names;
-    for (u32 i = 0; i < names.size(); ++i) names[i] = screens::Flow::playerName(session, i);
+    for (u32 i = 0; i < names.size(); ++i) names[i] = screens::Flow::playerName(ctx, i);
     for (u32 i = 0; i < localCount; ++i) fillHud(sim().world(), session.localPlayerAt(i), look, names, m_locals[i].hudVm);
     HudVm& hud = m_locals[0].hudVm; // what is about this PC is on the first player's
     m_save.playSeconds += static_cast<f32>(dt);
@@ -383,7 +385,7 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
         const Pawn* before = c ? previous.pawns.get(c->pawn) : nullptr;
         const Vec3 at = lerp(before ? before->position : pawn->position, pawn->position, alpha) + offsets[slot];
         NameTagVm& tag = local.tags[slot];
-        tag.name = screens::Flow::playerName(ctx.session, slot);
+        tag.name = screens::Flow::playerName(ctx, slot);
         tag.you = slot == localPlayer;
 #if COOP_HAS_VOICE
         tag.speaking = slot == localPlayer ? m_voice.localSpeaking() : m_voice.speaking(slot);

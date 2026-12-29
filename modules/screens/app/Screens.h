@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.4.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.5.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "mealkit/core/Reflect.h"
@@ -68,11 +68,31 @@ MEALKIT_VIEWMODEL(LobbyVm) {
     MEALKIT_LIST(LobbyRowVm, players, mealkit::session::kMaxPlayers, "Players");
     MEALKIT_LIST(ChatLineVm, chat, 8, "Chat (recent)");
     MEALKIT_FIELD(std::string, chatDraft, {}, "Chat to send (text input)");
+    MEALKIT_FIELD(bool, hasOthers, false, "Other people are here (players button)");
 };
 
 MEALKIT_VIEWMODEL(PauseVm) {
     MEALKIT_FIELD(bool, offline, false, "Solo (the game stops)");
     MEALKIT_FIELD(bool, isHost, false, "Host (can go back to the lobby)");
+    MEALKIT_FIELD(bool, hasOthers, false, "Other people are here (players button)");
+};
+
+MEALKIT_STRUCT(PlayersRowVm) {
+    MEALKIT_FIELD(std::string, name, {}, "Name");
+    MEALKIT_FIELD(bool, blocked, false, "I blocked them");
+    MEALKIT_FIELD(bool, removable, false, "I'm the host and can remove them");
+};
+MEALKIT_STRUCT(ReasonRowVm) {
+    MEALKIT_FIELD(std::string, text, {}, "Why someone is reported");
+};
+MEALKIT_VIEWMODEL(PlayersVm) {
+    MEALKIT_LIST(PlayersRowVm, players, mealkit::session::kMaxPlayers, "The other players of the room");
+    MEALKIT_LIST(ReasonRowVm, reasons, 5, "Reasons to choose from while reporting");
+    MEALKIT_FIELD(bool, nobody, false, "No other players");
+    MEALKIT_FIELD(bool, asking, false, "A question is open (why report, really remove)");
+    MEALKIT_FIELD(bool, removing, false, "The question is whether to remove someone");
+    MEALKIT_FIELD(std::string, question, {}, "The question");
+    MEALKIT_FIELD(std::string, result, {}, "What the last button did");
 };
 
 MEALKIT_STRUCT(ResultRowVm) {
