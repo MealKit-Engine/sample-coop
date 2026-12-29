@@ -8,7 +8,7 @@
 namespace coop {
 
 MEALKIT_STRUCT(Loadout) {
-    MEALKIT_FIELD(mealkit::u32, body, 0, "영웅 몸 종류 (tables/bodies.table 행 번호)");
+    MEALKIT_FIELD(mealkit::u32, body, 0, "Hero body (row of tables/bodies.table)");
 };
 
 } // namespace coop

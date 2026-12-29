@@ -58,41 +58,41 @@ MEALKIT_ENUM(PawnKind, u8, Hero, Chaser); // enums with names: the editor [State
 MEALKIT_ENUM(ControllerKind, u8, None, Player, Chaser);
 
 MEALKIT_STRUCT(Pawn) {
-    MEALKIT_FIELD(PawnKind, kind, PawnKind::Hero, "종류");
-    MEALKIT_FIELD(Id<Controller>, owner, {}, "조종하는 컨트롤러");
-    MEALKIT_FIELD(Vec3, position, {}, "위치");
-    MEALKIT_FIELD(Vec3, velocity, {}, "속도");
-    MEALKIT_FIELD(mealkit::sim::Mover, mover, {}, "이동 (모드, 물리 바디, 땅에 닿음)");
-    MEALKIT_FIELD(TickTimer, shove, {}, "밀치기 재사용");      // heroes
-    MEALKIT_FIELD(bool, downed, false, "쓰러짐");               // heroes: caught, waiting for a teammate
-    MEALKIT_FIELD(u32, revive, 0, "부활 진행 (틱)");            // heroes: ticks a teammate has stood next to them
-    MEALKIT_FIELD(TickTimer, stunned, {}, "기절");              // chasers: shoved or just caught someone
-    MEALKIT_FIELD(TickTimer, lunge, {}, "덮치기 재사용");       // chasers
-    MEALKIT_FIELD(bool, lunging, false, "덮치는 중");           // chasers: moved by the lunge clip (tables/motion.table)
-    MEALKIT_FIELD(u32, lungeTick, 0, "덮치기 진행 (틱)");
-    MEALKIT_FIELD(Vec3, lungeDirection, {}, "덮치는 방향");
+    MEALKIT_FIELD(PawnKind, kind, PawnKind::Hero, "Kind");
+    MEALKIT_FIELD(Id<Controller>, owner, {}, "Controller that steers it");
+    MEALKIT_FIELD(Vec3, position, {}, "Position");
+    MEALKIT_FIELD(Vec3, velocity, {}, "Velocity");
+    MEALKIT_FIELD(mealkit::sim::Mover, mover, {}, "Movement (mode, physics body, on the ground)");
+    MEALKIT_FIELD(TickTimer, shove, {}, "Shove cooldown");      // heroes
+    MEALKIT_FIELD(bool, downed, false, "Downed");               // heroes: caught, waiting for a teammate
+    MEALKIT_FIELD(u32, revive, 0, "Revive progress (ticks)");            // heroes: ticks a teammate has stood next to them
+    MEALKIT_FIELD(TickTimer, stunned, {}, "Stunned");              // chasers: shoved or just caught someone
+    MEALKIT_FIELD(TickTimer, lunge, {}, "Lunge cooldown");       // chasers
+    MEALKIT_FIELD(bool, lunging, false, "Lunging");           // chasers: moved by the lunge clip (tables/motion.table)
+    MEALKIT_FIELD(u32, lungeTick, 0, "Lunge progress (ticks)");
+    MEALKIT_FIELD(Vec3, lungeDirection, {}, "Lunge direction");
 };
 
 MEALKIT_STRUCT(Controller) {
-    MEALKIT_FIELD(ControllerKind, kind, ControllerKind::None, "종류");
-    MEALKIT_FIELD(u32, slot, 0, "플레이어 슬롯");   // kind == Player
-    MEALKIT_FIELD(u32, spawnIndex, 0, "스폰 번호"); // heroes: scene spawn point, chasers: chaser spawn index
-    MEALKIT_FIELD(Id<Pawn>, pawn, {}, "빙의한 Pawn");
-    MEALKIT_FIELD(TickTimer, respawn, {}, "리스폰");
-    MEALKIT_FIELD(Id<Pawn>, prey, {}, "추격 대상");  // chasers
-    MEALKIT_FIELD(TickTimer, aiThink, {}, "다음 판단");
-    MEALKIT_FIELD(bool, aiRepath, false, "길찾기 대기");
-    MEALKIT_ARRAY(Vec3, kAiPathPoints, aiPath, "경로 지점");
-    MEALKIT_FIELD(u32, aiPathCount, 0, "경로 지점 수");
-    MEALKIT_FIELD(u32, aiPathNext, 0, "다음 경로 지점");
+    MEALKIT_FIELD(ControllerKind, kind, ControllerKind::None, "Kind");
+    MEALKIT_FIELD(u32, slot, 0, "Player slot");   // kind == Player
+    MEALKIT_FIELD(u32, spawnIndex, 0, "Spawn number"); // heroes: scene spawn point, chasers: chaser spawn index
+    MEALKIT_FIELD(Id<Pawn>, pawn, {}, "Pawn it controls");
+    MEALKIT_FIELD(TickTimer, respawn, {}, "Respawn");
+    MEALKIT_FIELD(Id<Pawn>, prey, {}, "Chasing");  // chasers
+    MEALKIT_FIELD(TickTimer, aiThink, {}, "Thinks next");
+    MEALKIT_FIELD(bool, aiRepath, false, "Waiting for a path");
+    MEALKIT_ARRAY(Vec3, kAiPathPoints, aiPath, "Path points");
+    MEALKIT_FIELD(u32, aiPathCount, 0, "Number of path points");
+    MEALKIT_FIELD(u32, aiPathNext, 0, "Next path point");
 };
 
 MEALKIT_STRUCT(PlayerSlot) {
-    MEALKIT_FIELD(bool, connected, false, "접속");
-    MEALKIT_FIELD(u32, body, 0, "몸 종류 (bodies.table 행 번호)");
-    MEALKIT_FIELD(u32, downs, 0, "쓰러진 횟수");
-    MEALKIT_FIELD(u32, revives, 0, "동료를 일으킨 횟수");
-    MEALKIT_FIELD(Id<Controller>, controller, {}, "컨트롤러");
+    MEALKIT_FIELD(bool, connected, false, "Connected");
+    MEALKIT_FIELD(u32, body, 0, "Body (row of bodies.table)");
+    MEALKIT_FIELD(u32, downs, 0, "Times downed");
+    MEALKIT_FIELD(u32, revives, 0, "Teammates revived");
+    MEALKIT_FIELD(Id<Controller>, controller, {}, "Controller");
 };
 
 // Simulation → view notifications. sim/ only writes them. Kind names are reactions in assets/game.feedback.
@@ -101,10 +101,10 @@ MEALKIT_ENUM(EventKind, u8, Push, Spawn, Fall, Jump, Impact, Caught, Revive, Stu
 inline constexpr u8 kNoPlayer = 0xFF;
 
 MEALKIT_STRUCT(GameEvent) {
-    MEALKIT_FIELD(EventKind, kind, EventKind::Push, "종류");
-    MEALKIT_FIELD(u8, player, kNoPlayer, "플레이어 슬롯 (추격자면 255)");
-    MEALKIT_FIELD(Vec3, position, {}, "위치");
-    MEALKIT_FIELD(f32, value, 0.0f, "밀치기: 범위 (m), 충돌: 속도 (m/s), 카운트다운: 남은 초, 라운드 끝: 1 성공 0 실패");
+    MEALKIT_FIELD(EventKind, kind, EventKind::Push, "Kind");
+    MEALKIT_FIELD(u8, player, kNoPlayer, "Player slot (255: a chaser)");
+    MEALKIT_FIELD(Vec3, position, {}, "Position");
+    MEALKIT_FIELD(f32, value, 0.0f, "Push: range (m), Impact: speed (m/s), Countdown: seconds left, Round end: 1 won, 0 lost");
 };
 
 inline GameEvent makeEvent(EventKind kind, u8 player, Vec3 position, f32 value) {
@@ -120,14 +120,14 @@ inline constexpr u32 kMaxEventsPerTick = 64;
 using MatchPhase = matchflow::FlowPhase;
 
 MEALKIT_STRUCT(WorldState) {
-    MEALKIT_FIELD(u32, tick, 0, "틱");
-    MEALKIT_FIELD(u32, playerCount, 0, "플레이어 수");
-    MEALKIT_ARRAY(PlayerSlot, mealkit::session::kMaxPlayers, slots, "플레이어 슬롯");
-    MEALKIT_FIELD(mealkit::sim::Pool<Controller>, controllers, {}, "컨트롤러");
+    MEALKIT_FIELD(u32, tick, 0, "Tick");
+    MEALKIT_FIELD(u32, playerCount, 0, "Player count");
+    MEALKIT_ARRAY(PlayerSlot, mealkit::session::kMaxPlayers, slots, "Player slot");
+    MEALKIT_FIELD(mealkit::sim::Pool<Controller>, controllers, {}, "Controller");
     MEALKIT_FIELD(mealkit::sim::Pool<Pawn>, pawns, {}, "Pawn");
-    MEALKIT_FIELD(mealkit::Pcg32, aiRng, {}, "AI 난수");
-    MEALKIT_FIELD(u32, goalTicks, 0, "모두 목표 안에 있었던 틱");
-    MEALKIT_FIELD(mealkit::systems::ComponentStore, parts, {}, "모듈 컴포넌트 (assets/game.compose)");
+    MEALKIT_FIELD(mealkit::Pcg32, aiRng, {}, "AI random numbers");
+    MEALKIT_FIELD(u32, goalTicks, 0, "Ticks everyone has been in the goal");
+    MEALKIT_FIELD(mealkit::systems::ComponentStore, parts, {}, "Module components (assets/game.compose)");
 };
 
 struct World {
