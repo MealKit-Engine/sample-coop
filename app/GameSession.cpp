@@ -254,6 +254,9 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
             if (phase == MatchPhase::RoundEnd) ctx.audio.stinger(sounds::event::stinger, audio::Quantize::Bar);
             m_lastPhase = phase;
         }
+        // Cutscenes flow rows ask for (camrig.cutscene in game.compose): after the staging above, so a row wins over it
+        for (u32 i = 0; i < localCount; ++i)
+            m_locals[i].cutsceneCue.update(world.state.parts, m_locals[i].camera.brain, m_locals[i].camera.cutscenes);
     };
     if (!m_flow.pausesSimulation()) sim().update(session, dt, sample, onTick); // pause in solo play halts the match
     ctx.audio.setSnapshot(sounds::snapshot::pause, m_flow.blocksInput()); // menus over the match: music and effects muffled (snapshot "pause")

@@ -4,6 +4,7 @@
 #include "app/ProjectSettings.h"
 #include "app/SaveData.h"
 #include "sim/World.h"
+#include "camrig/view/CutsceneCue.h"
 #include "view/Camera.h"
 #include "view/Draw.h"
 #include "view/Effects.h"
@@ -72,6 +73,7 @@ private:
     // What each player on this PC has of their own, by local index (session.localPlayerAt). [0] is there with one player too
     struct Local {
         GameCamera camera; // virtual cameras of the match scene + cutscenes
+        camrig::CutsceneCue cutsceneCue;
         LocalInput input;
         LocalPrediction prediction; // moves only this character's appearance ahead (hides input delay)
         mealkit::u32 hud = 0;
