@@ -11,6 +11,9 @@ color button #2A3242E6
 color buttonHover #3A4560F0
 color buttonPressed #1A2030F0
 number radius 12
+# Every button, toggle and slider clicks (an event of assets/sounds.events). A screen or node says otherwise with its own "sound" line
+sound press ui_click
+sound refuse ui_back
 # Player setting "High contrast" (settings.gameplay.highContrast): solid panels, white text, clear edges
 variant contrast color panel #000000
 variant contrast color panelStroke #FFFFFF
