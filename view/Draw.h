@@ -57,9 +57,6 @@ void applyLights(const mealkit::scene::Scene& scene, const WorldView& view, meal
 // Scene reflection probes → view (frame points at probes: they must live for the frame)
 void applyProbes(const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& models,
                  std::vector<mealkit::render::ReflectionProbe>& probes, mealkit::render::FrameParams& frame);
-// Static scene objects (spawn points and areas aren't drawn)
-void drawScene(const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& models, const Vec3& eye, mealkit::f64 viewTime,
-               mealkit::asset::DeformStates& deforms, mealkit::render::DrawList& out);
 // The goal: a tall beam at the GoalArea center (the area itself isn't drawn in the game)
 void drawGoal(const World& world, const ViewTuning& look, f32 pulse, mealkit::render::MeshId box, mealkit::render::DrawList& out);
 // Draws Pawns interpolated by alpha between the previous and current tick (downed heroes grey with a revive bar).
