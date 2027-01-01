@@ -159,3 +159,5 @@ Goal beam: width (m) = Feixe do objetivo: largura (m)
 Goal beam: grows this much on each music beat (0: not at all) = Feixe do objetivo: cresce isto a cada batida da música (0: nada)
 Goal beam: shrinks back in (s) = Feixe do objetivo: volta a encolher em (s)
 Goal beam: height (m) = Feixe do objetivo: altura (m)
+Tag (`from` in flow.table) = Tag (`from` em flow.table)
+Zone = Zona
