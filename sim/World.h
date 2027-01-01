@@ -103,14 +103,16 @@ inline constexpr u8 kNoPlayer = 0xFF;
 MEALKIT_STRUCT(GameEvent) {
     MEALKIT_FIELD(EventKind, kind, EventKind::Push, "Kind");
     MEALKIT_FIELD(u8, player, kNoPlayer, "Player slot (255: a chaser)");
+    MEALKIT_FIELD(Id<Pawn>, pawn, {}, "Pawn (Push, Stunned)"); // The Pawn it happened to: the shover, the stunned chaser (a position can't tell two apart)
     MEALKIT_FIELD(Vec3, position, {}, "Position");
     MEALKIT_FIELD(f32, value, 0.0f, "Push: range (m), Impact: speed (m/s), Countdown: seconds left, Round end: 1 won, 0 lost");
 };
 
-inline GameEvent makeEvent(EventKind kind, u8 player, Vec3 position, f32 value) {
+inline GameEvent makeEvent(EventKind kind, u8 player, Vec3 position, f32 value, Id<Pawn> pawn = {}) {
     GameEvent e;
     e.kind = kind;
     e.player = player;
+    e.pawn = pawn;
     e.position = position;
     e.value = value;
     return e;

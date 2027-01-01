@@ -141,7 +141,7 @@ MoveIntent thinkChaser(World& world, Controller& c, const Pawn& pawn, u32& pathB
 }
 
 // Shove: chasers within range are stunned and thrown back (heroes aren't shoved: it's co-op)
-void shove(World& world, const Pawn& hero, u8 player) {
+void shove(World& world, Id<Pawn> heroId, const Pawn& hero, u8 player) {
     const Tuning& t = world.tuning;
     for (auto [id, other] : world.state.pawns) { // Pawn slot order
         if (other.kind != PawnKind::Chaser) continue;
@@ -152,9 +152,9 @@ void shove(World& world, const Pawn& hero, u8 player) {
         const Vec3 dir = dist > 1e-3f ? Vec3{d.x / dist, 0.0f, d.z / dist} : Vec3{0.0f, 0.0f, 1.0f}; // const-ok: overlapping
         mealkit::sim::setMoverVelocity(world.physics, other.mover, dir * t.shoveSpeed + Vec3{0.0f, t.shoveLift, 0.0f});
         other.stunned.start(world.state.tick, t.shoveStun.value);
-        world.events.push(makeEvent(EventKind::Stunned, player, other.position, 0.0f));
+        world.events.push(makeEvent(EventKind::Stunned, player, other.position, 0.0f, id));
     }
-    world.events.push(makeEvent(EventKind::Push, player, hero.position, t.shoveRadius));
+    world.events.push(makeEvent(EventKind::Push, player, hero.position, t.shoveRadius, heroId));
 }
 
 Id<Pawn> spawnPawn(World& world, PawnKind kind, const Vec3& position, const BodyKind* body) {
@@ -294,7 +294,7 @@ void controlPawns(World& world) {
                 world.events.push(makeEvent(EventKind::Jump, player, p->position, 0.0f));
             if (intent.shove && p->shove.ready(s.tick)) {
                 p->shove.start(s.tick, t.shoveCooldown.value);
-                shove(world, *p, player);
+                shove(world, c.pawn, *p, player);
             }
         } else if (c.kind == ControllerKind::Chaser) {
             MoveIntent move;

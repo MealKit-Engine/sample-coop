@@ -24,6 +24,7 @@ MEALKIT_OBJECT(GoalArea) {
 // Where chasers appear at the start of a round (and come back after falling off)
 MEALKIT_OBJECT(ChaserSpawn) {
     static constexpr const char* kObjectLabel = "Chaser spawn point";
+    static constexpr mealkit::u32 kObjectFlags = mealkit::reflect::kObjectMarker; // not drawn in the game
     MEALKIT_FIELD(mealkit::u32, count, 1, "Chasers");
 };
 

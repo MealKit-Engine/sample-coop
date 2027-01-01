@@ -21,7 +21,7 @@ void applyCommands(World& world, const mealkit::session::TickInputs& inputs) {
             for (auto [id, pawn] : world.state.pawns) {
                 if (pawn.kind != PawnKind::Chaser) continue;
                 pawn.stunned.start(world.state.tick, world.tuning.shoveStun.value);
-                world.events.push(makeEvent(EventKind::Stunned, kNoPlayer, pawn.position, 0.0f));
+                world.events.push(makeEvent(EventKind::Stunned, kNoPlayer, pawn.position, 0.0f, id));
             }
         }
     });
