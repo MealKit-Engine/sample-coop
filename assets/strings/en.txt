@@ -171,3 +171,7 @@ action.photo.exposure = Photo: darker and brighter
 action.photo.step = Photo: one moment on
 action.photo.hide = Photo: hide the panel
 action.photo.shoot = Photo: take the picture
+
+# On-screen controls (assets/ui/touch.ui)
+touch.jump = Jump
+touch.push = Push
