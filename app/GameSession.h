@@ -5,6 +5,9 @@
 #include "app/SaveData.h"
 #include "sim/World.h"
 #include "camrig/view/CutsceneCue.h"
+#include "dialogue/view/DialogueBox.h"
+#include "quest/sim/QuestSystem.h"
+#include "quest/view/QuestView.h"
 #include "view/Camera.h"
 #include "view/Draw.h"
 #include "view/Effects.h"
@@ -97,6 +100,10 @@ private:
     mealkit::audio::Handle m_wind;       // outdoor wind, made without a sound file
     // Game screen UI (assets/ui): HUD and name tags above characters (world-space UI)
     mealkit::u32 m_nameTag = 0;
+    // Conversations and quests, when assets/game.compose uses them (modules/dialogue, modules/quest)
+    dialogue::Box m_dialogue;
+    quest::QuestVm m_questVm; // the tracker
+    mealkit::u32 m_tracker = 0;
     // Progress data (saves/progress.save): saved at match start, on falls, and every 30 seconds
     SaveData m_save;
     bool m_saveLoaded = false;

@@ -3,6 +3,8 @@
 #include "mealkit/core/Reflect.h"
 #include "sim/Tables.h"
 
+#include <string>
+
 // Scene object kinds declared by the game (editor [Add] menu). The World reads them at match start (sim/World.cpp loadScene).
 // Values that differ per map go into these objects instead of code constants (docs/CODING_MODEL.md "Where to put numbers").
 namespace coop {
@@ -23,6 +25,14 @@ MEALKIT_OBJECT(GoalArea) {
 MEALKIT_OBJECT(ChaserSpawn) {
     static constexpr const char* kObjectLabel = "Chaser spawn point";
     MEALKIT_FIELD(mealkit::u32, count, 1, "Chasers");
+};
+
+// A trigger volume for flow rows (modules/objects): put `use objects.trigger` under `kind Zone` in game.compose, and a row
+// `when objects.trigger.enter` with `from <tag>` runs when a hero walks in (chasers don't set it off)
+MEALKIT_OBJECT(Zone) {
+    static constexpr const char* kObjectLabel = "Zone";
+    static constexpr mealkit::u32 kObjectFlags = mealkit::reflect::kObjectArea;
+    MEALKIT_FIELD(std::string, tag, "", "Tag (`from` in flow.table)|pick=list:flow.from");
 };
 
 } // namespace coop

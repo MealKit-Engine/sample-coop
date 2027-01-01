@@ -157,6 +157,10 @@ void GameSession::stop(game::GameContext& ctx) {
     }
     if (m_nameTag) ctx.ui.close(m_nameTag);
     m_nameTag = 0;
+    m_dialogue.stop(ctx.ui);
+    if (m_tracker) ctx.ui.close(m_tracker);
+    m_tracker = 0;
+    m_questVm = {};
     m_flow.stop(ctx);
     m_frozen = false;
     game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
@@ -287,6 +291,21 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
         m_saveTimer = 0.0;
         game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
     }
+    // The quest tracker (top of the list of active quests) and the conversation box
+    if (const quest::Quests* shared = quest::questsOf(world.state.parts)) {
+        const quest::Files* files = world.systems.fileData<quest::Files>("quest");
+        const u32 q = files ? quest::tracked(shared->log, files->book) : quest::kNone;
+        if (q != quest::kNone) quest::fill(m_questVm, shared->log, files->book, files->table, q, world.state.tick, ctx.strings);
+        else m_questVm = {}; // nothing left to do: the tracker is hidden
+        if (!ctx.ui.isOpen(m_tracker)) {
+            m_tracker = ctx.ui.open("modules/quest/ui/quest_tracker.ui");
+            ctx.ui.bind(m_tracker, m_questVm);
+        }
+    }
+    if (const auto press = m_dialogue.update(ctx.ui, ctx.strings, world.systems, world.state.parts, dt)) sim::sendCommand(session, *press);
+#if MEALKIT_HAS_AUDIO
+    m_dialogue.speak(ctx.audio, world.systems, world.state.parts, m_viewTime); // <<voice>> lines and the speaker's mouth
+#endif
     // Network display for players (turned off in player settings): per-player ping, and who it is when stalled waiting for input
     const bool showNet = ctx.settings.values().gameplay.showNetwork && !session.isOffline();
     for (u32 i = 0; i < hud.playersCount; ++i) {

@@ -2,14 +2,25 @@
 
 #include "sim/Systems.h"
 
+#include "objects/sim/Objects.h"
 #include "mealkit/asset/SceneNavMesh.h"
 #include "mealkit/core/Hash.h"
 #include "mealkit/core/Log.h"
 #include "mealkit/core/Profile.h"
+#include "mealkit/scene/SceneParts.h"
 
 #include <cstring>
 
 namespace coop {
+
+// Zone objects of the scene are the trigger volumes of `kind Zone` (sim/Objects.h)
+MEALKIT_SCENE_PART(zone, Zone, "objects.trigger", objects::Trigger) {
+    const mealkit::scene::Bounds b = mealkit::scene::areaBounds(entity);
+    part.center = (b.min + b.max) * 0.5f;
+    part.halfSize = (b.max - b.min) * 0.5f;
+    return object.tag;
+}
+
 namespace {
 
 using mealkit::physics::BodyDesc;
@@ -92,11 +103,14 @@ void World::reset(u64 seed, u32 playerCount, const Tuning& tuningValue, const me
     events.clear();
     std::vector<std::string> problems;
     systems.stepByGame({"matchflow"}); // updateMatch steps it where the match rule sits among the others
-    if (!systems.setup(composition, {"Pawn"}, state.parts, problems) || !systems.setFlow(flowRows, problems))
+    std::vector<const char*> kinds = {"Pawn"};
+    scene::addPartKinds(kinds); // Zone
+    if (!systems.setup(composition, kinds, state.parts, problems) || !systems.setFlow(flowRows, problems))
         for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
 
     // Fixed body creation order: scene → Pawns (heroes in slot order, then chasers)
     loadScene(*this, scene, models);
+    scene::placeParts(systems, state.parts, scene);
     nav = {}; // only static scene bodies exist now
     if (!mealkit::asset::loadSceneNavMesh(scene, physics, navMesh)) nav = mealkit::sim::bakeNavGrid(physics, arenaMin, arenaMax, tuning.nav);
     motions.load(models);
@@ -141,11 +155,11 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     sensePawns(*this);
     catchHeroes(*this);
     reviveHeroes(*this);
-    u32 everyone[kMaxVisitors]; // every Pawn with where it stands: what flow rows mean by the target All
+    u32 everyone[kMaxVisitors]; // every hero with where it stands: what zones see and what flow rows mean by the target All
     Vec3 positions[kMaxVisitors];
     u32 visitors = 0;
     for (auto [id, pawn] : state.pawns)
-        if (visitors < kMaxVisitors && id.slot < kMaxVisitors) everyone[visitors] = id.slot, positions[visitors++] = pawn.position;
+        if (pawn.kind != PawnKind::Chaser && visitors < kMaxVisitors && id.slot < kMaxVisitors) everyone[visitors] = id.slot, positions[visitors++] = pawn.position;
     systems.setVisitors("Pawn", everyone, positions, visitors);
     const MatchPhase phase = matchFlow(state).phase;
     systems.step(state.parts, state.tick); // module systems and flow rows, in the order of assets/game.compose

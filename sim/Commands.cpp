@@ -2,6 +2,7 @@
 #include "sim/Commands.h"
 #include "sim/Systems.h"
 
+#include "dialogue/sim/DialogueSystem.h"
 #include "mealkit/sim/Commands.h"
 
 namespace coop {
@@ -10,6 +11,10 @@ void applyCommands(World& world, const mealkit::session::TickInputs& inputs) {
     mealkit::sim::forEachCommand(inputs, [&](const mealkit::sim::Command& c) {
         if (mealkit::sim::Presence p; mealkit::sim::readPresence(c, p)) {
             setPresence(world, p);
+            return;
+        }
+        if (dialogue::DialogueInput in; c.read(in)) { // a press in the dialogue box (modules/dialogue)
+            dialogue::input(world.systems, world.state.parts, in, world.state.tick);
             return;
         }
         if (DebugStunAll d; c.read(d)) {
