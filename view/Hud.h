@@ -24,6 +24,7 @@ MEALKIT_STRUCT(PlayerRowVm) {
 };
 
 MEALKIT_VIEWMODEL(HudVm) {
+    MEALKIT_FIELD(bool, devBuild, false, "Development build (shows debug buttons, never in an exported game)");
     MEALKIT_FIELD(std::string, playerName, {}, "My name (split screen)");
     MEALKIT_FIELD(mealkit::Color, playerColor, {}, "My color (split screen)");
     MEALKIT_FIELD(mealkit::f32, time, 0.0f, "Match time left (s, time played in an endless match)");

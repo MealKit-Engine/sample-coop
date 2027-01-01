@@ -33,6 +33,14 @@ namespace {
 // Lobby body choice in tables/bodies.table row order: the screens module's lobby options, named in assets/strings
 constexpr const char* kBodyKeys[] = {"lobby.option1", "lobby.option2", "lobby.option3"};
 
+// The editor and development builds have debug cheats (F8 and its HUD button, the F1 window); an exported game doesn't
+#if MEALKIT_DEBUG_UI
+constexpr bool kDevBuild = true;
+#else
+constexpr bool kDevBuild = false;
+#endif
+constexpr u8 kDebugKey = 0x77; // F8 (virtual key code)
+
 u32 memberBody(const session::LobbyMember& member) {
     Loadout l;
     game::readLobbyLoadout(member, l);
@@ -211,7 +219,8 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
         m_locals[0].camera.control(ctx.window, ctx.actions, sim().world().systems);
         m_locals[0].input.poll(ctx.actions);
         // Debug cheats don't modify state directly; they're sent as confirmed commands (all peers process them on the same tick)
-        if (ctx.actions.pressed("debug.shockwave")) sim::sendCommand(session, DebugStunAll{});
+        // A fixed key in dev builds only: an action of input.bindings would show in the key settings of an exported game
+        if (kDevBuild && ctx.window.input().keyPressed(kDebugKey)) sim::sendCommand(session, DebugStunAll{});
         if (ctx.actions.pressed("menu.settings")) ctx.settings.open(); // standard settings screen (the HUD's [Settings] button calls settings.open directly from the .ui)
     } else
         m_locals[0].camera.release(ctx.window);
@@ -284,6 +293,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     std::array<std::string, session::kMaxPlayers> names;
     for (u32 i = 0; i < names.size(); ++i) names[i] = screens::Flow::playerName(ctx, i);
     for (u32 i = 0; i < localCount; ++i) fillHud(sim().world(), session.localPlayerAt(i), look, names, m_locals[i].hudVm);
+    m_locals[0].hudVm.devBuild = kDevBuild;
     HudVm& hud = m_locals[0].hudVm; // what is about this PC is on the first player's
     m_save.playSeconds += static_cast<f32>(dt);
     m_saveTimer += dt;
@@ -330,7 +340,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     hud.totalFalls = m_save.falls;
     hud.playMinutes = static_cast<u32>(m_save.playSeconds / 60.0f);
     for (const ui::Action& a : ctx.ui.actions())
-        if (a.name == "debug.shockwave") sim::sendCommand(session, DebugStunAll{});
+        if (kDevBuild && a.name == "debug.shockwave") sim::sendCommand(session, DebugStunAll{});
 }
 
 void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParams& frame, render::DrawList& out) {

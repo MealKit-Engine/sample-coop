@@ -106,7 +106,6 @@ language.en = English
 action.jump = Jump
 action.push = Push
 action.orbit = Turn camera (hold)
-action.debug.shockwave = Debug: shockwave
 action.menu.settings = Open settings
 hud.record = Record: down {totalFalls} times, played {playMinutes} min
 menu.settings = Settings

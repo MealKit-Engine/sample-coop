@@ -61,11 +61,15 @@ MEALKIT_STRUCT(PawnLook) {
     MEALKIT_FIELD(Color, markerColor, (Color::rgb(255, 230, 80)), "Marker over my character: color");
     MEALKIT_FIELD(f32, hitFlash, 0.8f, "Flash when stunned: strength (0..1)");
     MEALKIT_FIELD(f32, hitFlashSeconds, 0.2f, "Flash when stunned: fades out in (s)");
-    // Skinned model (if empty, box body + face). Feet are at the origin, drawn footOffset below the body center
-    MEALKIT_FIELD(std::string, model, "models/characters/rig_figure.glb", "Character model (skinned, empty: a box)");
-    MEALKIT_FIELD(std::string, playerModel, "models/characters/hero.glb", "Player model (one joint per ragdoll part, shape keys for the face, a cloth cape. Empty: a box)");
+    // Skinned models (if empty, box body + face). Feet are at the origin, drawn footOffset below the body center.
+    // A player model with one joint per ragdoll part (models/characters/hero.glb) follows the ragdoll. Any other one (a .vrm avatar, a bought
+    // character) plays playerAnimSet with the clips in the model or those its import settings name, whatever bodies.table says about movement
+    MEALKIT_FIELD(std::string, model, "models/characters/rig_figure.glb", "Chaser model (skinned, empty: a box)");
+    MEALKIT_FIELD(std::string, playerModel, "models/characters/hero.glb", "Player model (.glb or .vrm, empty: the chaser model)");
     MEALKIT_FIELD(f32, footOffset, 0.9f, "Body center to the feet (m)");
-    MEALKIT_FIELD(std::string, animSet, "pawn", "Animation state set (assets/animation/<set>.anim)");
+    MEALKIT_FIELD(std::string, animSet, "pawn", "Chaser animation state set (assets/animation/<set>.anim)");
+    MEALKIT_FIELD(std::string, playerAnimSet, "pawn", "Player animation state set (assets/animation/<set>.anim)");
+    MEALKIT_FIELD(f32, tint, -1.0f, "Player and chaser color on their models (0: the model's own colors, 1: full, -1: full only on a model without textures)|range=-1..1");
 };
 
 MEALKIT_STRUCT(ShockwaveLook) {
