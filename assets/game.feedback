@@ -15,6 +15,9 @@ reaction Push.local
   flash 0.06
   flashSeconds 0.08
   hitStop 0.05
+  rumble 0.5
+  rumbleHigh 0.4
+  rumbleSeconds 0.18
 
 reaction Spawn
   sound spawn
@@ -27,6 +30,8 @@ reaction Fall.local
   flash 0.35
   flashSeconds 0.35
   flashColor #E04030
+  rumble 0.8
+  rumbleSeconds 0.35
 
 reaction Jump
   sound jump
@@ -66,6 +71,9 @@ reaction Caught.local
   flashSeconds 0.4
   flashColor #E04030
   hitStop 0.08
+  rumble 0.9
+  rumbleHigh 0.6
+  rumbleSeconds 0.4
 
 reaction Revive
   sound spawn

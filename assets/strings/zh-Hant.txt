@@ -72,6 +72,7 @@ settings.controls.invertY = 反轉滑鼠 Y 軸
 settings.controls.padSensitivity = 手把靈敏度
 settings.controls.padInvertY = 反轉手把 Y 軸
 settings.controls.toggleHolds = 以切換取代按住按鈕
+settings.controls.padRumble = 手把震動
 settings.gameplay.language = 語言
 settings.gameplay.voiceLanguage = 語音語言
 settings.gameplay.voiceLanguage.text = 同文字語言
