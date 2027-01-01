@@ -186,6 +186,7 @@ A mistake in a file is named with its line when the match starts, and then there
 
 ## Version history
 
+- 0.2.2: the game text in Japanese, Chinese (Simplified and Traditional), Spanish, French, German and Brazilian Portuguese (machine translated)
 - 0.2.1: the docs say what a respawn resets on `kind Pawn`, and how to keep it
 - 0.2.0: the composed system reads quests from `assets/quest/*.quest` and picks them by name. It replaces the numbered settings (`quest[0]...` in `game.compose`, `count1`, `completed1`). Needs engine 0.9.74
 - 0.1.0: first version
