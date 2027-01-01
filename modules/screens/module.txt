@@ -1,7 +1,7 @@
 # MealKit source module (docs/MODULES.md in the engine). Read by the engine build and tools\module.ps1.
 @format module 1
 name screens
-version 0.5.1
+version 0.5.2
 engine 0.9
 title Screen flow
 summary Every screen around a match, from title to results

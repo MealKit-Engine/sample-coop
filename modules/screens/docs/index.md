@@ -108,6 +108,7 @@ Only the engine's `ctx.match` (`game::MatchService`) opens and closes sessions; 
 
 ## Version history
 
+- 0.5.2: the game text in Japanese, Chinese (Simplified and Traditional), Spanish, French, German and Brazilian Portuguese (machine translated)
 - 0.5.0: the players screen (block, report, remove), bad words hidden in chat and names, spoken labels for the screen reader
 - 0.4.0: the lobby lets the player choose how many play on this PC (`FlowGame::localPlayers`)
 - 0.3.3: the composed numbers in a header (`app/ScreensSystem.h`), so a game can read them
