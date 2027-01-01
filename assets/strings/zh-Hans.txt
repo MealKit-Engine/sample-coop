@@ -72,6 +72,7 @@ settings.controls.invertY = 反转鼠标 Y 轴
 settings.controls.padSensitivity = 手柄灵敏度
 settings.controls.padInvertY = 反转手柄 Y 轴
 settings.controls.toggleHolds = 按住改为切换
+settings.controls.padRumble = 手柄震动
 settings.gameplay.language = 语言
 settings.gameplay.voiceLanguage = 语音语言
 settings.gameplay.voiceLanguage.text = 跟随文本
