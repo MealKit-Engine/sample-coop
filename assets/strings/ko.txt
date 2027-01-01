@@ -171,3 +171,7 @@ action.photo.exposure = 사진: 어둡게/밝게
 action.photo.step = 사진: 한 순간 진행
 action.photo.hide = 사진: 안내 숨기기
 action.photo.shoot = 사진: 찍기
+
+# 화면 조작 버튼 (assets/ui/touch.ui)
+touch.jump = 점프
+touch.push = 밀기
