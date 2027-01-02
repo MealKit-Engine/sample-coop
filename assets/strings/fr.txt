@@ -15,11 +15,11 @@ hud.players = Joueurs
 hud.you = vous
 hud.youTag = vous
 hud.falls = à terre : {falls}
-hud.push = Bousculade prête (clic gauche : étourdit)
+hud.push = Bousculade prête (<action:push> : étourdit)
 hud.shockwave = Étourdir les poursuivants (F8)
 hud.respawn = Réapparition...
 
-hud.settings = Paramètres (F10)
+hud.settings = Paramètres (<action:menu.settings>)
 settings.title = Paramètres
 settings.tab.display = Affichage
 settings.tab.audio = Audio

@@ -15,11 +15,11 @@ hud.players = Spieler
 hud.you = du
 hud.youTag = du
 hud.falls = {falls}x am Boden
-hud.push = Schubsen bereit (Linksklick: betäubt Verfolger)
+hud.push = Schubsen bereit (<action:push>: betäubt Verfolger)
 hud.shockwave = Alle Verfolger betäuben (F8)
 hud.respawn = Respawn...
 
-hud.settings = Einstellungen (F10)
+hud.settings = Einstellungen (<action:menu.settings>)
 settings.title = Einstellungen
 settings.tab.display = Anzeige
 settings.tab.audio = Audio
