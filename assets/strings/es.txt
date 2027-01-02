@@ -15,11 +15,11 @@ hud.players = Jugadores
 hud.you = tú
 hud.youTag = tú
 hud.falls = derribos {falls}
-hud.push = Empellón listo (clic izq.: aturde perseguidores)
+hud.push = Empellón listo (<action:push>: aturde perseguidores)
 hud.shockwave = Aturdir a los perseguidores (F8)
 hud.respawn = Reapareciendo...
 
-hud.settings = Ajustes (F10)
+hud.settings = Ajustes (<action:menu.settings>)
 settings.title = Ajustes
 settings.tab.display = Pantalla
 settings.tab.audio = Audio

@@ -16,11 +16,11 @@ hud.players = 플레이어
 hud.you = 나
 hud.youTag = 나
 hud.falls = {falls}번 쓰러짐
-hud.push = 밀치기 준비 (왼쪽 클릭: 추격자 기절)
+hud.push = 밀치기 준비 (<action:push>: 추격자 기절)
 hud.shockwave = 추격자 모두 기절 (F8)
 hud.respawn = 다시 나타나는 중...
 
-hud.settings = 설정 (F10)
+hud.settings = 설정 (<action:menu.settings>)
 settings.title = 설정
 settings.tab.display = 화면
 settings.tab.audio = 소리
