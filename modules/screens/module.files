@@ -1,5 +1,5 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source folder /tmp/work/c7/module-screens
+source git https://github.com/MealKit-Engine/module-screens v0.6.1 c2473c6c7d387f1092cc088837d52229cf27bc75
 d8330ba4434eda123ba3bf3e3bb6262fd6464ae8c5793a7c9efaa331178fb3b2  app/Flow.cpp
 e011095d359bb1ce2be3f5b35faf940d161a460e391d9c8a540ffdd772fd94a6  app/Flow.h
 eba4c26c2547fc8641dc576656f1f2044e75e7effa2bd15fb80fda27f16d1804  app/Ranking.h
