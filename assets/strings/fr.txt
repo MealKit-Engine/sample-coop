@@ -145,6 +145,7 @@ sub.fall = [cri de chute]
 sub.go = [cloche de départ]
 
 hud.downed = Vous êtes à terre ! Un coéquipier à vos côtés vous relève ({revive}%)
+results.score = réanimations : {score}
 hud.goal = But à {goalMeters} m
 hud.won = Réussi !
 hud.lost = Échec...

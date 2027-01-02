@@ -145,6 +145,7 @@ sub.fall = [grito al caer]
 sub.go = [campana de salida]
 
 hud.downed = ¡Te derribaron! Un compañero a tu lado puede levantarte ({revive}%)
+results.score = reanimaciones {score}
 hud.goal = {goalMeters} m a la meta
 hud.won = ¡Lo lograste!
 hud.lost = Fallaste...

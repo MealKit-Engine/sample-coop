@@ -146,6 +146,8 @@ sub.go = [starting bell]
 
 # Co-op HUD
 hud.downed = You are down! A teammate standing next to you lifts you up ({revive}%)
+# Results rows (over the screens module's line): the score of this game is the teammates revived
+results.score = revived {score}
 hud.goal = {goalMeters} m to the goal
 hud.won = Made it!
 hud.lost = Failed...

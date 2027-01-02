@@ -145,6 +145,7 @@ sub.fall = [坠落惨叫]
 sub.go = [开场钟声]
 
 hud.downed = 你倒下了！站在你身旁的队友会扶你起来（{revive}%）
+results.score = 救起 {score} 次
 hud.goal = 距目标 {goalMeters} 米
 hud.won = 成功了！
 hud.lost = 失败了...
