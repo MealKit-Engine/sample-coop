@@ -411,12 +411,13 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
     for (u32 i = 0; i < ctx.session.localPlayerCount(); ++i)
         if (const u8 player = ctx.session.localPlayerAt(i); player < offsets.size()) offsets[player] = m_locals[i].prediction.offset;
     drawGoal(sim().world(), look, m_pulse, ctx.models.boxMesh(), out);
-    drawWorld(sim().world(), previous, current, alpha, localPlayer, now, m_viewTime, look, ctx.models, m_view, out, offsets);
+    const bool hidden = camera.brain.hidesPlayers(); // a cutscene with actors of its own (hidePlayers in the file)
+    if (!hidden) drawWorld(sim().world(), previous, current, alpha, localPlayer, now, m_viewTime, look, ctx.models, m_view, out, offsets);
     for (const WorldView::AnimEvent& e : m_view.animEvents) ctx.feedback.play(e.row, e.position); // footsteps etc. (feedback table rows)
     // Name tags above characters (world-space UI): above the interpolated position
     for (u32 slot = 0; slot < current.playerCount && slot < local.tags.size(); ++slot) {
         const Pawn* pawn = playerPawn(current, slot);
-        if (!pawn) continue;
+        if (!pawn || hidden) continue;
         const Controller* c = current.controllers.get(current.slots[slot].controller);
         const Pawn* before = c ? previous.pawns.get(c->pawn) : nullptr;
         const Vec3 at = lerp(before ? before->position : pawn->position, pawn->position, alpha) + offsets[slot];
