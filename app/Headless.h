@@ -1,6 +1,7 @@
 #pragma once
 
 #include "app/ProjectSettings.h"
+#include "sim/Loadout.h"
 #include "sim/World.h"
 
 #include "mealkit/game/Headless.h"
@@ -14,6 +15,7 @@ struct Headless {
     using World = coop::World;
     using TuningType = Tuning;
     using ProjectSettingsType = ProjectSettings;
+    using LoadoutType = Loadout; // balance runs list each player's choice and its win rate
 
     // Match start: hero bodies from the loadouts, chasers from the scene's ChaserSpawn objects
     static void startWorld(World& world, const mealkit::game::MatchInfo& match, const Tuning& tuning,

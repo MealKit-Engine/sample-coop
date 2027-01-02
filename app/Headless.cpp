@@ -73,6 +73,7 @@ void Headless::botLoadout(u8 player, session::Session& session) {
 void Headless::round(const World& world, game::RoundInfo& out) {
     const matchflow::MatchFlow flow = matchFlow(world.state);
     out = {flow.round, flow.phase == MatchPhase::Playing, flow.roundWinner}; // kNoSide is game::kNoWinner
+    if (flow.roundWinner != matchflow::kNoSide) out.winners = (1u << world.state.playerCount) - 1u; // one team: everybody won
 }
 
 void Headless::defaults(game::MatchOptions& options, const ProjectSettings& project) {
