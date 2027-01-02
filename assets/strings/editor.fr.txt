@@ -163,5 +163,5 @@ Goal beam: width (m) = Faisceau du but : largeur (m)
 Goal beam: grows this much on each music beat (0: not at all) = Faisceau du but : grossit à chaque temps de la musique (0 : non)
 Goal beam: shrinks back in (s) = Faisceau du but : rétrécit en (s)
 Goal beam: height (m) = Faisceau du but : hauteur (m)
-Tag (`from` in flow.table) = Tag (`from` dans flow.table)
+The name the from column of flow.table uses for this object = Nom que la colonne from de flow.table utilise pour cet objet
 Zone = Zone

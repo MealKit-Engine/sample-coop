@@ -163,5 +163,5 @@ Goal beam: width (m) = 目标光柱：宽度（米）
 Goal beam: grows this much on each music beat (0: not at all) = 目标光柱：每个音乐节拍增大量（0：不增大）
 Goal beam: shrinks back in (s) = 目标光柱：缩回时间（秒）
 Goal beam: height (m) = 目标光柱：高度（米）
-Tag (`from` in flow.table) = 标签（flow.table 中的 `from`）
+The name the from column of flow.table uses for this object = flow.table 的 from 列中用来指代此对象的名称
 Zone = 区域

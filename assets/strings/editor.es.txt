@@ -163,5 +163,5 @@ Goal beam: width (m) = Haz de meta: ancho (m)
 Goal beam: grows this much on each music beat (0: not at all) = Haz de meta: crece esto en cada pulso de música (0: nada)
 Goal beam: shrinks back in (s) = Haz de meta: se encoge en (s)
 Goal beam: height (m) = Haz de meta: altura (m)
-Tag (`from` in flow.table) = Etiqueta (`from` en flow.table)
+The name the from column of flow.table uses for this object = Nombre que la columna from de flow.table usa para este objeto
 Zone = Zona

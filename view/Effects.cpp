@@ -18,6 +18,7 @@ void Effects::onEvent(const GameEvent& event, f64 now, const ShockwaveLook& look
     case EventKind::Push: shockwaves.push_back({feet, now, event.value}); break; // push range
     case EventKind::Spawn: shockwaves.push_back({feet, now, look.spawnRadius}); break;
     case EventKind::Revive: shockwaves.push_back({feet, now, look.reviveRadius}); break;
+    case EventKind::Lunge: // no ring: its sound and dust are the "Lunge" reaction of assets/game.feedback
     case EventKind::Caught:
     case EventKind::Stunned:
     case EventKind::RoundEnd:
