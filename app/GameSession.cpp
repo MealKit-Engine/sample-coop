@@ -194,6 +194,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
         if (const screens::Tuning* t = sim().world().systems.viewSettings<screens::Tuning>("screens")) screens::applyTuning(flow, *t);
         flow.inMatch = true;
         flow.results = matchFlow(s).phase == MatchPhase::Results;
+        flow.noWinner = matchFlow(s).matchWinner == matchflow::kNoSide; // a lost round: no places or "Winner" on the results
         flow.playerCount = s.playerCount;
         for (u32 i = 0; i < s.playerCount; ++i) flow.score[i] = s.slots[i].revives; // results rank: most teammates revived
     }

@@ -1,5 +1,7 @@
 #include "view/Camera.h"
 
+#include "view/CameraRay.h"
+
 using namespace mealkit;
 
 namespace coop {
@@ -33,12 +35,10 @@ void GameCamera::update(const World& world, const Pawn* me, const Vec3* target, 
     m_padLook = {};
     m_padZoom = 0.0f;
     in.shake = shake;
-    const physics::BodyId ignore = me ? me->mover.body : physics::kInvalidBody;
-    in.ray = [&world, ignore](Vec3 from, Vec3 to, f32& fraction) { // view-side query, changes nothing
-        physics::RayHit hit;
-        if (!world.physics.castRay(from, to - from, hit, ignore)) return false;
-        fraction = hit.fraction;
-        return true;
+    const physics::BodyId self = me ? me->mover.body : physics::kInvalidBody;
+    const u32 group = me ? me->mover.ragdoll.group : 0u; // 0 unless the hero moves as a ragdoll
+    in.ray = [&world, self, group](Vec3 from, Vec3 to, f32& fraction) { // view-side query, changes nothing
+        return cameraRay(world.physics, from, to, self, group, fraction);
     };
     brain.update(in, &events);
 }
