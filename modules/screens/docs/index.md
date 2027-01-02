@@ -65,6 +65,7 @@ if (started()) {
     const WorldState& s = sim().world().state;
     flow.inMatch = true;
     flow.results = s.flow.phase == matchflow::FlowPhase::Results; // your own "match over" works too
+    flow.noWinner = s.flow.matchWinner == matchflow::kNoSide; // nobody won (a lost co-op round): no places, no "Winner"
     flow.playerCount = s.playerCount;
     for (u32 i = 0; i < s.playerCount; ++i) flow.score[i] = s.slots[i].score;
 }

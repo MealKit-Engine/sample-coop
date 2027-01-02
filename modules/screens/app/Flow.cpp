@@ -1,5 +1,6 @@
-// Vendored copy of module-screens 0.6.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.6.1; change it in that repo (tools\module.ps1 update), not here.
 #include "screens/app/Flow.h"
+#include "screens/app/Ranking.h"
 
 #include "mealkit/core/Version.h"
 #include "mealkit/game/Loadout.h"
@@ -544,19 +545,12 @@ void Flow::fillResults(game::GameContext& ctx, const FlowGame& game) {
     std::array<u32, session::kMaxPlayers> order{};
     const u32 count = std::min<u32>(game.playerCount, session::kMaxPlayers);
     for (u32 i = 0; i < count; ++i) order[i] = i;
-    // Best score first (player index order on ties)
-    std::stable_sort(order.begin(), order.begin() + count, [&](u32 a, u32 b) {
-        return game.lowestFirst ? game.score[a] < game.score[b] : game.score[a] > game.score[b];
-    });
-    m_results.rowsCount = count;
+    rankResults(game.score, count, game.lowestFirst, game.noWinner, order, m_results);
     for (u32 i = 0; i < count; ++i) {
         const u32 slot = order[i];
         ResultRowVm& row = m_results.rows[i];
-        row.rank = i > 0 && game.score[slot] == game.score[order[i - 1]] ? m_results.rows[i - 1].rank : i + 1;
         row.name = playerName(ctx, slot);
-        row.score = game.score[slot];
         row.you = onThisPc(ctx.session, slot);
-        row.winner = row.rank == 1;
         row.color = game.playerColors.empty() ? Color{} : game.playerColors[slot % game.playerColors.size()];
     }
     m_results.isHost = ctx.session.isHost();

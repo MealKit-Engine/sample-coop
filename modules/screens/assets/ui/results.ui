@@ -45,6 +45,7 @@ board results 1920 1080
         text rank
           size 70 hug
           key results.rank
+          visible ranked
           fontSize 28
           color $textDim
         end
