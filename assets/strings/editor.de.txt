@@ -163,5 +163,5 @@ Goal beam: width (m) = Zielstrahl: Breite (m)
 Goal beam: grows this much on each music beat (0: not at all) = Zielstrahl: wächst so viel je Musikschlag (0: gar nicht)
 Goal beam: shrinks back in (s) = Zielstrahl: schrumpft zurück in (s)
 Goal beam: height (m) = Zielstrahl: Höhe (m)
-Tag (`from` in flow.table) = Tag (`from` in flow.table)
+The name the from column of flow.table uses for this object = Name, den die Spalte from in flow.table für dieses Objekt verwendet
 Zone = Zone

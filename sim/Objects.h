@@ -33,7 +33,7 @@ MEALKIT_OBJECT(ChaserSpawn) {
 MEALKIT_OBJECT(Zone) {
     static constexpr const char* kObjectLabel = "Zone";
     static constexpr mealkit::u32 kObjectFlags = mealkit::reflect::kObjectArea;
-    MEALKIT_FIELD(std::string, tag, "", "Tag (`from` in flow.table)|pick=list:flow.from");
+    MEALKIT_FIELD(std::string, tag, "", "Tag|The name the from column of flow.table uses for this object|pick=list:flow.from");
 };
 
 } // namespace coop

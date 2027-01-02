@@ -163,5 +163,5 @@ Goal beam: width (m) = ゴールの光柱: 幅 (m)
 Goal beam: grows this much on each music beat (0: not at all) = ゴールの光柱: 音楽の拍ごとに大きくなる量(0: しない)
 Goal beam: shrinks back in (s) = ゴールの光柱: 元に戻る時間(秒)
 Goal beam: height (m) = ゴールの光柱: 高さ (m)
-Tag (`from` in flow.table) = タグ (flow.table の `from`)
+The name the from column of flow.table uses for this object = flow.table の from 列がこのオブジェクトを指す名前
 Zone = ゾーン

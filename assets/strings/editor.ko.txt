@@ -172,4 +172,4 @@ Goal beam: height (m) = 목표 지점 기둥 높이 (m)
 
 # ---- trigger volumes (modules/objects)
 Zone = 구역
-Tag (`from` in flow.table) = 태그 (flow.table의 `from`)
+The name the from column of flow.table uses for this object = flow.table의 from 열에서 이 오브젝트를 부르는 이름
