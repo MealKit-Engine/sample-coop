@@ -146,6 +146,7 @@ sub.go = [시작을 알리는 종소리]
 
 # Co-op HUD
 hud.downed = 쓰러졌다! 동료가 옆에 서면 일어난다 ({revive}%)
+results.score = 동료 {score}번 살림
 hud.goal = 목표까지 {goalMeters} m
 hud.won = 성공!
 hud.lost = 실패...

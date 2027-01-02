@@ -145,6 +145,7 @@ sub.fall = [落下する叫び声]
 sub.go = [スタートの鐘]
 
 hud.downed = ダウンした！近くに立つ仲間が起こしてくれます({revive}%)
+results.score = 蘇生 {score} 回
 hud.goal = ゴールまで{goalMeters} m
 hud.won = ゴール！
 hud.lost = 失敗...

@@ -145,6 +145,7 @@ sub.fall = [Schrei im Fallen]
 sub.go = [Startglocke]
 
 hud.downed = Du bist am Boden! Ein Mitspieler neben dir hilft dir auf ({revive}%)
+results.score = {score}x wiederbelebt
 hud.goal = {goalMeters} m bis zum Ziel
 hud.won = Geschafft!
 hud.lost = Gescheitert...
