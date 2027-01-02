@@ -15,11 +15,11 @@ hud.players = 玩家
 hud.you = 你
 hud.youTag = 你
 hud.falls = 倒地 {falls}
-hud.push = 推撞就绪（左键：击晕追击者）
+hud.push = 推撞就绪（<action:push>：击晕追击者）
 hud.shockwave = 击晕所有追击者 (F8)
 hud.respawn = 正在重生...
 
-hud.settings = 设置 (F10)
+hud.settings = 设置 (<action:menu.settings>)
 settings.title = 设置
 settings.tab.display = 显示
 settings.tab.audio = 音频

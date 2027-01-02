@@ -15,11 +15,11 @@ hud.players = Jogadores
 hud.you = você
 hud.youTag = você
 hud.falls = derrubado {falls}
-hud.push = Tranco pronto (clique esquerdo: atordoa perseguidores)
+hud.push = Tranco pronto (<action:push>: atordoa perseguidores)
 hud.shockwave = Atordoar todos os perseguidores (F8)
 hud.respawn = Renascendo...
 
-hud.settings = Configurações (F10)
+hud.settings = Configurações (<action:menu.settings>)
 settings.title = Configurações
 settings.tab.display = Vídeo
 settings.tab.audio = Áudio

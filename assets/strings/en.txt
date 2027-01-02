@@ -16,11 +16,11 @@ hud.players = Players
 hud.you = you
 hud.youTag = you
 hud.falls = down {falls}
-hud.push = Shove ready (left click: stuns chasers)
+hud.push = Shove ready (<action:push>: stuns chasers)
 hud.shockwave = Stun all chasers (F8)
 hud.respawn = Respawning...
 
-hud.settings = Settings (F10)
+hud.settings = Settings (<action:menu.settings>)
 settings.title = Settings
 settings.tab.display = Display
 settings.tab.audio = Audio

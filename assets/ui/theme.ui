@@ -29,3 +29,7 @@ variant contrast color focus #00E5FF
 variant contrast color button #1A1A1A
 variant contrast color buttonHover #333366
 variant contrast color buttonPressed #000000
+
+# On a phone "<action:name>" in a text shows the word on that on-screen button (touch.ui)
+prompt touch.A touch.jump
+prompt touch.X touch.push

@@ -15,11 +15,11 @@ hud.players = プレイヤー
 hud.you = あなた
 hud.youTag = あなた
 hud.falls = ダウン {falls}
-hud.push = 突き飛ばし可能(左クリック: 追跡者を気絶)
+hud.push = 突き飛ばし可能(<action:push>: 追跡者を気絶)
 hud.shockwave = 全追跡者を気絶 (F8)
 hud.respawn = リスポーン中...
 
-hud.settings = 設定 (F10)
+hud.settings = 設定 (<action:menu.settings>)
 settings.title = 設定
 settings.tab.display = 画面
 settings.tab.audio = オーディオ
